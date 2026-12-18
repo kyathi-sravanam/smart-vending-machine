@@ -6,6 +6,7 @@ const layout = {
     { key: 'home',      href: '/index.html',           en: 'Dashboard', ja: 'ダッシュボード' },
     { key: 'visits',    href: '/pages/visits.html',    en: 'Visits',    ja: '巡回管理', roles: ['ADMIN'] },
     { key: 'analytics', href: '/pages/analytics.html', en: 'Analytics', ja: '売上分析' },
+    { key: 'forecast',  href: '/pages/forecast.html',  en: 'Forecast',  ja: '需要予測' },
     { key: 'sales',     href: '/pages/sales.html',     en: 'Sales',     ja: '販売履歴' },
     { key: 'inventory', href: '/pages/inventory.html', en: 'Inventory', ja: '在庫' },
     { key: 'machines',  href: '/pages/machines.html',  en: 'Machines',  ja: '自販機' },

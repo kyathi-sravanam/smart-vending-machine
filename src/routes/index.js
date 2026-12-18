@@ -19,5 +19,6 @@ const { authenticate } = require('../middleware/auth');
 const analyticsController = require('../controllers/analytics.controller');
 router.get('/dashboard', authenticate, analyticsController.dashboard);
 router.get('/analytics', authenticate, analyticsController.analytics);
+router.get('/forecast', authenticate, analyticsController.forecast);
 
 module.exports = router;

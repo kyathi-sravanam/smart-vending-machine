@@ -1,6 +1,7 @@
 const dashboardModel = require('../models/dashboard.model');
 const machineModel = require('../models/machine.model');
 const inventoryService = require('./inventory.service');
+const forecastService = require('./forecast.service');
 const d = require('../utils/dates');
 
 const TREND_DAYS = 30;
@@ -37,7 +38,7 @@ exports.get = async () => {
   // patterns (quiet weekends) line up instead of zig-zagging against each other.
   const compareStart = d.addDays(trendStart, -28);
 
-  const [todayKpi, weekKpi, monthKpi, daily, machineCounts, topProducts, locations, machines, machineRevenue, stockouts] =
+  const [todayKpi, weekKpi, monthKpi, daily, machineCounts, topProducts, locations, machines, machineRevenue, stockouts, forecast] =
     await Promise.all([
       // Today vs the same weekday last week (前週同曜日比) - fairer than vs yesterday.
       periodKpi(now, today, d.addDays(today, -7)),
@@ -50,6 +51,7 @@ exports.get = async () => {
       machineModel.findAll(),
       dashboardModel.machineRevenue(d.format(prevTrendStart), d.format(trendStart), d.format(tomorrow)),
       inventoryService.stockouts({ within_days: 1 }),
+      forecastService.get({}),
     ]);
 
   // Daily trend: 30 days, each paired with the same weekday 4 weeks earlier. Missing days = 0.
@@ -92,6 +94,7 @@ exports.get = async () => {
       inactive: counts.INACTIVE || 0,
     },
     stock: stockouts.summary,
+    forecast: forecast.summary,
     alerts: stockouts.data.slice(0, 5),
     trend,
     top_products: topProducts,

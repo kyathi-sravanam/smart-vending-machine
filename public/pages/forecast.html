@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forecast - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>7-Day Forecast <span class="jp">需要予測（7日間）</span></h1>
+    </div>
+
+    <form id="filters" class="card filters">
+      <label>Location <span class="jp">設置場所</span><select name="location_id" id="f-location"></select></label>
+      <label>Machine <span class="jp">自販機</span><select name="machine_id" id="f-machine"></select></label>
+      <label>Product <span class="jp">商品</span><select name="product_id" id="f-product"></select></label>
+    </form>
+
+    <div class="stats" id="kpis"></div>
+
+    <div class="card">
+      <h3>Revenue: last 4 weeks and next 7 days <span class="jp">売上実績と予測</span></h3>
+      <div class="chart-box"><canvas id="forecast-chart" aria-label="Actual daily revenue for 4 weeks followed by a 7-day forecast"></canvas></div>
+      <details class="table-view" id="forecast-table"></details>
+      <p class="hint" id="method" style="margin:10px 0 0"></p>
+    </div>
+
+    <div class="card table-wrap">
+      <div class="card-head" style="padding:16px 16px 0">
+        <h3>Products: demand and reorder suggestion <span class="jp">商品別需要・発注提案</span></h3>
+      </div>
+      <p class="hint" style="padding:0 16px;margin:0" id="reorder-hint">Suggested order = stock needed for the next 14 days of forecast demand, minus stock in warehouse + trucks + machines. (14日分の需要を確保)</p>
+      <table>
+        <thead><tr>
+          <th>Product <span class="jp">商品</span></th>
+          <th class="num">Last 7 days <span class="jp">直近7日</span></th>
+          <th class="num">Next 7 days <span class="jp">予測7日</span></th>
+          <th class="num">Change <span class="jp">増減</span></th>
+          <th class="num reorder">Total stock <span class="jp">総在庫</span></th>
+          <th class="num reorder">Days of cover <span class="jp">在庫日数</span></th>
+          <th class="num reorder">Suggested order <span class="jp">発注提案</span></th>
+        </tr></thead>
+        <tbody id="product-rows"></tbody>
+      </table>
+    </div>
+
+    <div class="grid-even">
+      <div class="card table-wrap">
+        <h3 style="padding:16px 16px 0">Machines <span class="jp">自販機別予測</span></h3>
+        <table>
+          <thead><tr>
+            <th>Machine</th><th>Location</th>
+            <th class="num">Last 7 days</th><th class="num">Next 7 days</th><th class="num">Change</th>
+          </tr></thead>
+          <tbody id="machine-rows"></tbody>
+        </table>
+      </div>
+      <div class="card table-wrap">
+        <h3 style="padding:16px 16px 0">Accuracy check: last week <span class="jp">予測精度（直近1週間）</span></h3>
+        <p class="hint" style="padding:0 16px;margin:0">What the method would have forecast a week ago vs. what actually sold.</p>
+        <table>
+          <thead><tr>
+            <th>Date</th><th class="num">Forecast</th><th class="num">Actual</th><th class="num">Error</th>
+          </tr></thead>
+          <tbody id="backtest-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Chart.js 4.4.7 (MIT), stored locally so charts work offline -->
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/forecast.js"></script>
+</body>
+</html>

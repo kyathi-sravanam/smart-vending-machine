@@ -6,6 +6,7 @@ const charts = {
   // Colors by ROLE. `series` passed the palette validator (contrast >= 3:1 on white).
   colors: {
     series: '#2a78d6',   // the main data series
+    forecast: '#eb6834', // forecast line (second categorical slot; blue/orange pair validated for colour-blindness)
     previous: '#b4b2a9', // comparison period: recessive gray, so "now" stands out
     grid: '#e1e0d9',
     baseline: '#c3c2b7',

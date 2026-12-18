@@ -24,6 +24,8 @@ function renderKpis(data) {
     ui.stat('Today 本日売上', ui.yen(today.revenue), ui.delta(today.change_pct, ' vs same day last week')),
     ui.stat('This week 今週売上', ui.yen(week.revenue), ui.delta(week.change_pct, ' vs last week, same point')),
     ui.stat('This month 今月売上', ui.yen(month.revenue), ui.delta(month.change_pct, ' vs last month, same point')),
+    link('/pages/forecast.html', ui.stat('Next 7 days 7日間予測', ui.yen(data.forecast.next_7d_revenue),
+      ui.delta(data.forecast.revenue_change_pct, ' vs last 7 days'))),
     link('/pages/machines.html', ui.stat('Machines 稼働台数', `${data.machines.active} / ${data.machines.total}`,
       `${data.machines.maintenance} maintenance · ${data.machines.inactive} inactive`)),
     link('/pages/inventory.html#stockouts', ui.stat('Stock alerts 欠品', `${data.stock.sold_out + data.stock.low}`,

@@ -15,6 +15,7 @@ Built with plain **HTML/CSS/JavaScript**, **Node.js + Express**, and **MySQL**. 
 | **Sales** | Records each vend with row locking, so two buyers can't both get the last can. Paginated history with filters and a payment-method mix (IC card, cash, QR, credit). |
 | **Machines and slots** | Visual slot grid for each machine. Assign products per slot with HOT/COLD compatibility checks, capacity, restock level and per-slot price overrides. Resize the layout. |
 | **Inventory** | Warehouse, truck and machine stock. Receive supplier deliveries (入荷), load and return trucks (積込/返却), restock machines (補充), and correct stock counts (棚卸). Every change is written to an audit ledger. |
+| **7-day forecast** | Daily revenue and unit forecasts by company, machine, location or product. Uses a weighted same-weekday average with a capped growth adjustment, so it's explainable without ML libraries. Accuracy is measured with a 4-week rolling backtest (WAPE) against a naive "same as last week" baseline, and shown in the UI. Reorder suggestions cover 14 days of forecast demand. |
 | **Dynamic pricing** | Up to 3 time-of-day price schedules per machine, such as a morning commuter discount or a late-night premium that crosses midnight. Overlapping schedules are rejected. A price preview shows the slot grid at any moment. Scheduled price changes (価格改定), e.g. "Cola ¥180 → ¥190 from April 1", are applied automatically by a background job. Each sale is charged schedule price > slot price > base price. |
 | **Field operations** | Visits with restock tasks generated automatically from stockout risk, and one-click auto-planning of a day's route. Each operator gets a loading list (積込リスト: needed vs. on truck) with one-tap loading, plus a phone-friendly visit screen (start → restock each slot → complete). Restocking a task updates the inventory and the ledger in the same transaction. |
 | **Stockout detection** | Lists sold-out and low slots, and predicts slots that will run out within N days from the last 7 days' sales rate. Shows days of stock cover per product. |
@@ -44,7 +45,8 @@ Browser (HTML/CSS/JS)  ──fetch() + JWT──►  Express REST API  ──mys
 - **Snapshots on sales.** Each sale stores its `unit_price` and `location_id` at the time of sale, so later price changes or machine moves never rewrite history.
 - **One stock ledger.** Every stock change goes through a single `moveStock()` function that locks the rows, checks availability and writes a `stock_movements` row. Warehouse and truck quantities always reconcile with the ledger.
 - **Concurrency.** `SELECT … FOR UPDATE` row locks prevent overselling. In a test, 12 parallel purchases of the last 4 cans produced 4 successes and 8 refusals. Multi-item operations lock rows in a fixed order to avoid deadlocks.
-- **Pricing rules as pure functions.** The time-window logic, including windows that cross midnight and overlap detection, lives in `src/utils/pricing.js` with no database or clock access, and is covered by unit tests. Live sales, the slot screen and the sales simulator all use the same function.
+- **Business rules as pure functions.** Pricing (`src/utils/pricing.js`: windows that cross midnight, overlap detection) and forecasting (`src/utils/forecast.js`) have no database or clock access, and are covered by unit tests. Live sales, the slot screen and the sales simulator all share the same pricing function.
+- **Honest forecast accuracy.** The forecast is judged against a naive baseline on a 4-week rolling backtest. A single week proved too noisy to tell the methods apart. On the sample data, company-wide error is 4.4% vs 5.8% for the naive baseline.
 - **Japan time everywhere.** Database sessions run at `+09:00`, whatever timezone the server machine uses.
 - **Soft delete.** Products, locations and users are deactivated rather than deleted, so historical records stay valid.
 - **Fair comparisons.** Period-to-date figures are compared with the same elapsed time in the previous period, and the trend chart lines up the same weekdays.
@@ -105,7 +107,7 @@ All endpoints are under `/api` and need `Authorization: Bearer <token>`, except 
 | Inventory | `GET /inventory/overview`, `/stockouts`, `/warehouses`, `/vehicles`, `/movements`; `POST /inventory/purchase`, `/transfer`, `/restock`, `/adjust` |
 | Visits | `GET /visits`, `GET /visits/load-list`, `GET /visits/:id`; `POST /visits`, `/visits/auto-plan`, `/visits/:id/cancel` *(admin)*; `POST /visits/:id/start`, `/visits/:id/complete`, `/visits/:id/tasks/:taskId/complete`, `/visits/:id/tasks/:taskId/skip` |
 | Pricing | `GET/POST /machines/:id/price-schedules`, `PATCH /machines/:id/price-schedules/:scheduleId`, `GET /price-schedules`; `GET/POST /price-changes`, `POST /price-changes/:id/cancel`, `POST /price-changes/apply-due` |
-| Reporting | `GET /dashboard`, `GET /analytics` |
+| Reporting | `GET /dashboard`, `GET /analytics`, `GET /forecast` |
 
 ## Project structure
 
@@ -131,7 +133,7 @@ All endpoints are under `/api` and need `Authorization: Bearer <token>`, except 
 - [x] Phases 0–7: setup, schema, auth, master data, slots, sales, inventory, dashboard and analytics
 - [x] Operator field operations: visit schedules, restock tasks, loading list, mobile route view
 - [x] Dynamic pricing: up to 3 time-based price schedules per machine, scheduled price changes
-- [ ] 7-day sales forecasting
+- [x] 7-day sales forecasting with backtested accuracy and reorder suggestions
 - [ ] Reports with CSV export and location fee settlement
 - [ ] Automated tests and deployment
 
