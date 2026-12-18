@@ -193,12 +193,13 @@ CREATE TABLE stock_movements (
 );
 
 -- ---------------------------------------------------------------------
--- Sales (one row per vend). unit_price is copied at sale time so
--- later price changes never alter historical revenue.
+-- Sales (one row per vend). unit_price and location_id are copied at sale
+-- time so later price changes or machine moves never alter history.
 -- ---------------------------------------------------------------------
 CREATE TABLE sales (
   id             BIGINT AUTO_INCREMENT PRIMARY KEY,
   machine_id     INT NOT NULL,
+  location_id    INT NULL,
   slot_id        INT NULL,
   product_id     INT NOT NULL,
   quantity       TINYINT NOT NULL DEFAULT 1,
@@ -209,7 +210,9 @@ CREATE TABLE sales (
   INDEX idx_sales_machine_time (machine_id, sold_at),
   INDEX idx_sales_product_time (product_id, sold_at),
   INDEX idx_sales_time (sold_at),
+  INDEX idx_sales_location_time (location_id, sold_at),
   FOREIGN KEY (machine_id) REFERENCES machines(id),
+  FOREIGN KEY (location_id) REFERENCES locations(id),
   FOREIGN KEY (slot_id) REFERENCES machine_slots(id) ON DELETE SET NULL,
   FOREIGN KEY (product_id) REFERENCES products(id)
 );

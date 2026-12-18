@@ -32,6 +32,21 @@ exports.findById = async (id, conn = pool) => {
   return rows[0];
 };
 
+// FOR UPDATE locks the slot row until the transaction ends. If two customers buy
+// the last can at the same moment, the second request waits, then sees qty = 0.
+exports.findByCodeForUpdate = async (machineId, slotCode, conn) => {
+  const [rows] = await conn.query(
+    `${BASE_SELECT} WHERE s.machine_id = ? AND s.slot_code = ? FOR UPDATE OF s`,
+    [machineId, slotCode]
+  );
+  return rows[0];
+};
+
+// Relative update (qty = qty - n) is safe even if the value changed since we read it.
+exports.decreaseQty = async (id, quantity, conn = pool) => {
+  await conn.query('UPDATE machine_slots SET current_qty = current_qty - ? WHERE id = ?', [quantity, id]);
+};
+
 exports.update = async (id, fields, conn = pool) => {
   await conn.query('UPDATE machine_slots SET ? WHERE id = ?', [fields, id]);
 };

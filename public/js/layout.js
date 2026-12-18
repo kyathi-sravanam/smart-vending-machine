@@ -2,6 +2,7 @@
 const layout = {
   NAV: [
     { key: 'home',      href: '/index.html',           en: 'Home',      ja: 'ホーム' },
+    { key: 'sales',     href: '/pages/sales.html',     en: 'Sales',     ja: '売上' },
     { key: 'machines',  href: '/pages/machines.html',  en: 'Machines',  ja: '自販機' },
     { key: 'products',  href: '/pages/products.html',  en: 'Products',  ja: '商品' },
     { key: 'locations', href: '/pages/locations.html', en: 'Locations', ja: '設置場所' },

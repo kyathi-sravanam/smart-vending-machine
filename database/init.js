@@ -1,9 +1,10 @@
-// Rebuilds the database: runs schema.sql (drops + creates tables), then seed.sql.
+// Rebuilds the database: schema.sql (drops + creates tables), seed.sql, then sales history.
 // Usage: npm run db:reset   (WARNING: deletes all existing data)
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const simulateSales = require('./simulate-sales');
 
 const FILES = ['schema.sql', 'seed.sql'];
 
@@ -16,12 +17,16 @@ async function main() {
     password: process.env.DB_PASSWORD,
     multipleStatements: true,
   });
+  await conn.query("SET time_zone = '+09:00'");
 
   for (const file of FILES) {
     const sql = fs.readFileSync(path.join(__dirname, file), 'utf8');
     await conn.query(sql);
     console.log(`Ran ${file}`);
   }
+
+  const count = await simulateSales(conn);
+  console.log(`Generated ${count} simulated sales`);
 
   await conn.end();
   console.log('Database reset complete.');

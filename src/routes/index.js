@@ -9,5 +9,6 @@ router.use('/users', require('./user.routes'));
 router.use('/locations', require('./location.routes'));
 router.use('/products', require('./product.routes'));
 router.use('/machines', require('./machine.routes'));
+router.use('/sales', require('./sale.routes'));
 
 module.exports = router;

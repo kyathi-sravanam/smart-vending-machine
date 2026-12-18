@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>Sales History <span class="jp">販売履歴</span></h1>
+      <button id="sell-btn" class="btn admin-only">Test Sale <span class="jp" style="color:#dbe7f5">テスト販売</span></button>
+    </div>
+
+    <form id="filters" class="card filters">
+      <label>From <span class="jp">開始</span><input type="date" name="from"></label>
+      <label>To <span class="jp">終了</span><input type="date" name="to"></label>
+      <label>Machine <span class="jp">自販機</span><select name="machine_id" id="filter-machine"></select></label>
+      <label>Product <span class="jp">商品</span><select name="product_id" id="filter-product"></select></label>
+      <label>Payment <span class="jp">決済</span>
+        <select name="payment_method">
+          <option value="">All (すべて)</option>
+          <option value="IC_CARD">IC card (交通系IC)</option>
+          <option value="CASH">Cash (現金)</option>
+          <option value="QR">QR code (QR決済)</option>
+          <option value="CREDIT">Credit (クレジット)</option>
+        </select>
+      </label>
+    </form>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date / Time <span class="jp">日時</span></th>
+            <th>Machine <span class="jp">自販機</span></th>
+            <th>Location <span class="jp">設置場所</span></th>
+            <th>Slot <span class="jp">スロット</span></th>
+            <th>Product <span class="jp">商品</span></th>
+            <th class="num">Qty <span class="jp">数量</span></th>
+            <th class="num">Unit Price <span class="jp">単価</span></th>
+            <th class="num">Total <span class="jp">金額</span></th>
+            <th>Payment <span class="jp">決済</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="pager">
+        <button type="button" class="btn btn-small btn-secondary" id="prev">← Prev</button>
+        <span id="page-info"></span>
+        <button type="button" class="btn btn-small btn-secondary" id="next">Next →</button>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="sell-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <p class="jp" style="margin-top:0">Simulates a customer buying from a machine. Stock decreases. (顧客の購入をシミュレートします)</p>
+      <div class="form-grid">
+        <div class="span-2">
+          <label>Machine <span class="jp">自販機</span> *</label>
+          <select name="machine_id" id="sell-machine" required></select>
+        </div>
+        <div class="span-2">
+          <label>Slot <span class="jp">スロット</span> *</label>
+          <select name="slot_code" id="sell-slot" required></select>
+        </div>
+        <div>
+          <label>Quantity <span class="jp">数量</span></label>
+          <input name="quantity" type="number" min="1" max="10" value="1">
+        </div>
+        <div>
+          <label>Payment <span class="jp">決済</span></label>
+          <select name="payment_method">
+            <option value="IC_CARD">IC card (交通系IC)</option>
+            <option value="CASH">Cash (現金)</option>
+            <option value="QR">QR code (QR決済)</option>
+            <option value="CREDIT">Credit (クレジット)</option>
+          </select>
+        </div>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Close</button>
+        <button type="submit" class="btn">Sell <span class="jp" style="color:#dbe7f5">販売</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/sales.js"></script>
+</body>
+</html>

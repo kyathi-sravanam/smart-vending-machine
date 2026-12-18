@@ -15,4 +15,10 @@ const pool = mysql.createPool({
   decimalNumbers: true, // return DECIMAL/SUM() results as numbers, not strings
 });
 
+// Make MySQL's NOW(), CURDATE() and CURRENT_TIMESTAMP use Japan time on every
+// connection, whatever timezone this computer is set to.
+pool.on('connection', (conn) => {
+  conn.query("SET time_zone = '+09:00'");
+});
+
 module.exports = pool;

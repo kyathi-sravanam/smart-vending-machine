@@ -7,6 +7,13 @@ const ui = {
     return amount == null ? '-' : ui.yenFormat.format(amount);
   },
 
+  // Today's date in Japan as 'YYYY-MM-DD' (the browser may be in another timezone).
+  // offsetDays = -6 gives the date 6 days ago.
+  todayJst(offsetDays = 0) {
+    const jst = new Date(Date.now() + 9 * 3600000 + offsetDays * 86400000);
+    return jst.toISOString().slice(0, 10);
+  },
+
   // columns: [{ render: (row) => text or DOM node }]
   renderTable(tbody, rows, columns, emptyText = 'No records found (データなし)') {
     tbody.replaceChildren();
@@ -72,7 +79,8 @@ const ui = {
 
   // Wires a <dialog> containing a <form>. onSubmit(values) runs on save;
   // if it throws, the error is shown inside the dialog and it stays open.
-  formDialog(dialog, onSubmit) {
+  // keepOpen: true leaves the dialog open after a successful save (for repeated entries).
+  formDialog(dialog, onSubmit, { keepOpen = false } = {}) {
     const form = dialog.querySelector('form');
     const errorBox = dialog.querySelector('.form-error');
 
@@ -82,7 +90,7 @@ const ui = {
       try {
         // FormData skips disabled fields, so locked inputs are never sent.
         await onSubmit(Object.fromEntries(new FormData(form)));
-        dialog.close();
+        if (!keepOpen) dialog.close();
       } catch (err) {
         errorBox.textContent = err.message;
         errorBox.classList.remove('hidden');
