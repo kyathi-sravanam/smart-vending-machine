@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Vending Platform</title>
+  <style>
+    body { font-family: system-ui, "Hiragino Sans", "Yu Gothic", sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    .jp { color: #666; font-size: 0.85em; margin-left: 6px; }
+    #status { padding: 12px; border-radius: 6px; background: #eee; }
+    .ok { background: #d9f7e3 !important; }
+    .error { background: #fde2e2 !important; }
+  </style>
+</head>
+<body>
+  <h1>Smart Vending Platform <span class="jp">スマート自販機管理</span></h1>
+  <h2>System Status <span class="jp">システム状態</span></h2>
+  <div id="status">Checking… <span class="jp">確認中</span></div>
+
+  <script>
+    fetch('/api/health')
+      .then((res) => res.json())
+      .then((data) => {
+        const el = document.getElementById('status');
+        const ok = data.database === 'up';
+        el.className = ok ? 'ok' : 'error';
+        el.textContent = ok
+          ? 'Server and database are running (正常)'
+          : `Database unreachable: ${data.message} (異常)`;
+      });
+  </script>
+</body>
+</html>
