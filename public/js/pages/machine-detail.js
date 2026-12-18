@@ -126,13 +126,14 @@ function slotCard(slot) {
   card.append(head, name);
 
   if (slot.product_id) {
+    // current_price = what a customer pays at the chosen moment (schedule > custom > base).
     const price = document.createElement('div');
     price.className = 'slot-price';
-    price.textContent = ui.yen(slot.effective_price);
-    if (slot.price !== null) {
+    price.textContent = ui.yen(slot.current_price);
+    if (slot.price_source === 'SCHEDULE' || slot.price_source === 'SLOT') {
       const tag = document.createElement('span');
-      tag.className = 'override';
-      tag.textContent = 'custom';
+      tag.className = slot.price_source === 'SCHEDULE' ? 'scheduled' : 'override';
+      tag.textContent = slot.price_source === 'SCHEDULE' ? `⏱ ${slot.schedule_name}` : 'custom';
       price.append(tag);
     }
 
@@ -150,16 +151,136 @@ function slotCard(slot) {
   return card;
 }
 
+let slotsCache = [];
+
 async function load() {
-  const [machineData, slots] = await Promise.all([
+  const at = previewAt.value ? `?at=${previewAt.value}` : '';
+  const [machineData, slots, schedules] = await Promise.all([
     api.get(`/machines/${machineId}`),
-    api.get(`/machines/${machineId}/slots`),
+    api.get(`/machines/${machineId}/slots${at}`),
+    api.get(`/machines/${machineId}/price-schedules`),
   ]);
   machine = machineData;
+  slotsCache = slots;
   renderInfo();
   grid.style.setProperty('--cols', machine.slot_cols);
   grid.replaceChildren(...slots.map(slotCard));
+  renderSchedules(schedules);
 }
+
+// ---------- Price preview ----------
+// Empty = "now". Picking a time shows the prices customers would pay at that moment.
+const previewAt = document.getElementById('preview-at');
+previewAt.addEventListener('change', () => load().catch((err) => ui.toast(err.message, 'error')));
+document.getElementById('preview-now').addEventListener('click', () => {
+  previewAt.value = '';
+  load().catch((err) => ui.toast(err.message, 'error'));
+});
+
+// ---------- Price schedules ----------
+const hhmm = (time) => time.slice(0, 5);
+let editingSchedule = null;
+
+function renderSchedules(schedules) {
+  const today = ui.todayJst();
+  const columns = [
+    { render: (s) => s.name },
+    { render: (s) => `${hhmm(s.start_time)} – ${hhmm(s.end_time)}${s.end_time < s.start_time ? ' (overnight 翌)' : ''}` },
+    { render: (s) => `${s.effective_from} → ${s.effective_to || 'no end'}` },
+    { render: (s) => s.items.map((i) => `${i.product_name} ${ui.yen(i.price)}`).join(', ') },
+    {
+      render: (s) => {
+        if (!s.is_active) return ui.badge('Off 停止', 'neutral');
+        if (s.effective_to && s.effective_to < today) return ui.badge('Expired 終了', 'neutral');
+        if (s.effective_from > today) return ui.badge('Upcoming 予定', 'warning');
+        return ui.badge('Active 有効', 'success');
+      },
+    },
+  ];
+  if (isAdmin) {
+    columns.push({
+      render: (s) => ui.actions(
+        ui.button('Edit 編集', () => openScheduleDialog(s)),
+        ui.button(s.is_active ? 'Turn off 停止' : 'Turn on 有効化', () => toggleSchedule(s), 'btn btn-small btn-secondary')
+      ),
+    });
+  }
+  ui.renderTable(document.getElementById('schedule-rows'), schedules, columns, 'No price schedules (時間帯価格なし)');
+}
+
+async function toggleSchedule(schedule) {
+  try {
+    await api.patch(`/machines/${machineId}/price-schedules/${schedule.id}`, { is_active: !schedule.is_active });
+    ui.toast(schedule.is_active ? 'Schedule turned off' : 'Schedule turned on');
+    await load();
+  } catch (err) {
+    ui.toast(err.message, 'error');
+  }
+}
+
+// One price box per product currently in this machine.
+function renderScheduleItems(schedule) {
+  const products = new Map();
+  for (const s of slotsCache) {
+    if (s.product_id && !products.has(s.product_id)) {
+      products.set(s.product_id, { id: s.product_id, name: s.product_name, normal: s.price ?? s.base_price });
+    }
+  }
+  const prices = new Map((schedule?.items || []).map((i) => [i.product_id, i.price]));
+  const tbody = document.getElementById('schedule-items');
+  ui.renderTable(tbody, [...products.values()], [
+    { render: (p) => p.name },
+    { render: (p) => ui.yen(p.normal), num: true },
+    {
+      render: (p) => {
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = 0;
+        input.className = 'schedule-input';
+        input.name = `item_${p.id}`;
+        input.value = prices.get(p.id) ?? '';
+        input.placeholder = '—';
+        return input;
+      },
+      num: true,
+    },
+  ], 'Assign products to slots first (商品未割当)');
+}
+
+const scheduleDialog = ui.formDialog(document.getElementById('schedule-dialog'), async (values) => {
+  // Turn the item_<productId> boxes that have a value into [{ product_id, price }].
+  const items = Object.entries(values)
+    .filter(([key, value]) => key.startsWith('item_') && value !== '')
+    .map(([key, value]) => ({ product_id: Number(key.slice(5)), price: Number(value) }));
+  const body = {
+    name: values.name,
+    start_time: values.start_time,
+    end_time: values.end_time,
+    effective_from: values.effective_from,
+    effective_to: values.effective_to,
+    items,
+  };
+  if (editingSchedule) {
+    await api.patch(`/machines/${machineId}/price-schedules/${editingSchedule.id}`, body);
+    ui.toast('Schedule updated (更新しました)');
+  } else {
+    await api.post(`/machines/${machineId}/price-schedules`, body);
+    ui.toast('Schedule added (登録しました)');
+  }
+  await load();
+});
+
+function openScheduleDialog(schedule) {
+  editingSchedule = schedule || null;
+  scheduleDialog.open(
+    schedule ? 'Edit Price Schedule (時間帯価格の編集)' : 'Add Price Schedule (時間帯価格の追加)',
+    schedule
+      ? { ...schedule, start_time: hhmm(schedule.start_time), end_time: hhmm(schedule.end_time) }
+      : { effective_from: ui.todayJst() }
+  );
+  renderScheduleItems(schedule); // after open(), because open() resets the form
+}
+document.getElementById('add-schedule-btn').addEventListener('click', () => openScheduleDialog(null));
 
 if (user) {
   if (!machineId) {

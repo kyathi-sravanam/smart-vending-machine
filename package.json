@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:reset": "node database/init.js",
-    "db:simulate": "node database/simulate-sales.js"
+    "db:simulate": "node database/simulate-sales.js",
+    "test": "node --test \"test/**/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

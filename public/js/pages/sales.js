@@ -85,7 +85,7 @@ async function loadSellSlots() {
     .filter((s) => s.product_id)
     .map((s) => ({
       value: s.slot_code,
-      label: `${s.slot_code}  ${s.product_name}  ${ui.yen(s.effective_price)}  (stock ${s.current_qty})`,
+      label: `${s.slot_code}  ${s.product_name}  ${ui.yen(s.current_price)}${s.schedule_name ? ` ⏱${s.schedule_name}` : ''}  (stock ${s.current_qty})`,
     })));
 }
 sellMachine.addEventListener('change', () => loadSellSlots().catch((err) => ui.toast(err.message, 'error')));

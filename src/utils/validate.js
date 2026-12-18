@@ -1,11 +1,13 @@
 const AppError = require('./AppError');
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)(:([0-5]\d))?$/;            // 06:30 or 06:30:00
+const DATETIME_PATTERN = /^(\d{4}-\d{2}-\d{2})[T ]([01]\d|2[0-3]):([0-5]\d)(:[0-5]\d)?$/; // 2027-04-01T09:00
 
 // Checks `body` against a schema and returns ONLY the allowed, cleaned fields.
 // Unknown fields are dropped, so a user can never set columns we did not allow.
 //
-// Rule options: type ('string' | 'int' | 'number' | 'enum' | 'bool' | 'date'),
+// Rule options: type ('string' | 'int' | 'number' | 'enum' | 'bool' | 'date' | 'time' | 'datetime'),
 //   required, label, maxLength, min, max, values (enum), default (used when sent empty)
 // partial = true for updates: fields that were not sent are skipped.
 function validate(body, schema, { partial = false } = {}) {
@@ -62,6 +64,20 @@ function convert(value, rule, label) {
         throw new AppError(400, `${label} must be a date (YYYY-MM-DD)`);
       }
       return value;
+    case 'time': {
+      // Normalised to 'HH:MM:SS' (MySQL TIME format), so times compare correctly as text.
+      const match = TIME_PATTERN.exec(value);
+      if (!match) throw new AppError(400, `${label} must be a time (HH:MM)`);
+      return `${match[1]}:${match[2]}:${match[4] || '00'}`;
+    }
+    case 'datetime': {
+      // Normalised to 'YYYY-MM-DD HH:MM:SS' (Japan time).
+      const match = DATETIME_PATTERN.exec(value);
+      if (!match || Number.isNaN(Date.parse(match[1]))) {
+        throw new AppError(400, `${label} must be a date and time (YYYY-MM-DD HH:MM)`);
+      }
+      return `${match[1]} ${match[2]}:${match[3]}${match[4] || ':00'}`;
+    }
     default:
       throw new Error(`Unknown validation type: ${rule.type}`);
   }

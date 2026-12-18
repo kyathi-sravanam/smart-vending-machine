@@ -1,6 +1,7 @@
 const saleModel = require('../models/sale.model');
 const slotModel = require('../models/slot.model');
 const machineModel = require('../models/machine.model');
+const pricingService = require('./pricing.service');
 const AppError = require('../utils/AppError');
 const withTransaction = require('../utils/transaction');
 const { validate } = require('../utils/validate');
@@ -25,11 +26,6 @@ const FILTER_SCHEMA = {
   page:           { type: 'int', min: 1, default: 1, label: 'Page' },
   page_size:      { type: 'int', min: 1, max: 200, default: 50, label: 'Page size' },
 };
-
-// Price a slot sells at right now. (Phase 9 adds time-based price schedules here.)
-function unitPriceFor(slot) {
-  return slot.effective_price;
-}
 
 exports.list = async (query) => {
   const { page = 1, page_size: pageSize = 50, ...filters } = validate(query, FILTER_SCHEMA);
@@ -63,7 +59,8 @@ exports.record = async (body) => {
       throw new AppError(409, `Only ${slot.current_qty} left in slot ${slot.slot_code}`);
     }
 
-    const unitPrice = unitPriceFor(slot);
+    // Price in effect right now: time-of-day schedule > slot override > base price.
+    const unitPrice = await pricingService.currentPrice(machineId, slot);
     const id = await saleModel.create(
       {
         machine_id: machineId,

@@ -10,6 +10,7 @@ const layout = {
     { key: 'inventory', href: '/pages/inventory.html', en: 'Inventory', ja: '在庫' },
     { key: 'machines',  href: '/pages/machines.html',  en: 'Machines',  ja: '自販機' },
     { key: 'products',  href: '/pages/products.html',  en: 'Products',  ja: '商品' },
+    { key: 'pricing',   href: '/pages/pricing.html',   en: 'Pricing',   ja: '価格管理', roles: ['ADMIN'] },
     { key: 'locations', href: '/pages/locations.html', en: 'Locations', ja: '設置場所' },
   ],
 

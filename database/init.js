@@ -16,6 +16,7 @@ async function main() {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     multipleStatements: true,
+    dateStrings: true, // same as the app pool: dates as text, never shifted by this PC's timezone
   });
   await conn.query("SET time_zone = '+09:00'");
 

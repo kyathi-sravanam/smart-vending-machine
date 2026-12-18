@@ -2,6 +2,7 @@ const slotModel = require('../models/slot.model');
 const machineModel = require('../models/machine.model');
 const productModel = require('../models/product.model');
 const stockMovementModel = require('../models/stockMovement.model');
+const pricingService = require('./pricing.service');
 const AppError = require('../utils/AppError');
 const withTransaction = require('../utils/transaction');
 const { validate, requireFields } = require('../utils/validate');
@@ -21,9 +22,11 @@ async function getSlotOrThrow(machineId, slotId) {
   return slot;
 }
 
-exports.listForMachine = async (machineId) => {
+// query.at (optional) = preview prices at another moment, e.g. '2026-12-19T07:30'.
+exports.listForMachine = async (machineId, query = {}) => {
   if (!(await machineModel.findById(machineId))) throw new AppError(404, 'Machine not found');
-  return slotModel.findByMachine(machineId);
+  const { at } = validate(query, { at: { type: 'datetime', label: 'Preview time' } });
+  return pricingService.priceSlots(machineId, await slotModel.findByMachine(machineId), at);
 };
 
 exports.update = async (machineId, slotId, body, user) => {

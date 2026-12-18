@@ -63,14 +63,22 @@ CROSS JOIN (
   UNION ALL SELECT 3, 1, 10 UNION ALL SELECT 3, 2, 11 UNION ALL SELECT 3, 3, 12 UNION ALL SELECT 3, 4, 5  UNION ALL SELECT 3, 5, 7
 ) AS pos;
 
--- Dynamic pricing examples for the busy station machine (VM-0001).
+-- Dynamic pricing examples (max 3 time windows per machine, no overlaps).
+-- Station machine VM-0001: cheaper coffee for commuters, late-night premium (crosses midnight).
+-- Office machine VM-0003: lunch-time tea deal.
 INSERT INTO price_schedules (machine_id, name, start_time, end_time, effective_from) VALUES
   (1, 'Morning Commute Discount', '06:00:00', '09:00:00', '2026-01-01'),
-  (1, 'Late Night Premium',       '22:00:00', '05:00:00', '2026-01-01');
+  (1, 'Late Night Premium',       '22:00:00', '05:00:00', '2026-01-01'),
+  (3, 'Lunch Tea Deal',           '11:30:00', '13:30:00', '2026-01-01');
 
 INSERT INTO price_schedule_items (schedule_id, product_id, price) VALUES
   (1, 1, 110), (1, 2, 130),
-  (2, 9, 200), (2, 11, 230);
+  (2, 9, 200), (2, 11, 230),
+  (3, 5, 140), (3, 6, 130), (3, 12, 140);
+
+-- April price revision (値上げ): Cola base price ¥180 -> ¥190 everywhere.
+INSERT INTO scheduled_price_changes (product_id, machine_id, new_price, effective_at, note, created_by) VALUES
+  (9, NULL, 190, '2027-04-01 00:00:00', 'Supplier price increase', 1);
 
 INSERT INTO warehouses (name, address) VALUES
   ('Tokyo Central Warehouse', '2-5-10 Shinkiba, Koto-ku, Tokyo');

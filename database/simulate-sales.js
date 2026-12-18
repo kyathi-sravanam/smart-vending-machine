@@ -8,6 +8,8 @@
 //   - slow upward trend + random noise
 // Historical sales do NOT change current slot stock (that is today's snapshot).
 
+const { resolvePrice } = require('../src/utils/pricing');
+
 const DAYS = 90;
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
@@ -74,12 +76,23 @@ async function simulateSales(conn, { days = DAYS } = {}) {
 
   const [slots] = await conn.query(`
     SELECT s.id AS slot_id, s.machine_id, s.product_id, p.category,
-           COALESCE(s.price, p.base_price) AS price,
+           s.price, p.base_price,
            m.location_id, l.location_type
     FROM machine_slots s
     JOIN products p  ON p.id = s.product_id
     JOIN machines m  ON m.id = s.machine_id
     JOIN locations l ON l.id = m.location_id`);
+
+  // Time-of-day price schedules, so history follows the same pricing rules as live sales.
+  const [schedules] = await conn.query('SELECT * FROM price_schedules');
+  const [scheduleItems] = await conn.query('SELECT * FROM price_schedule_items');
+  const schedulesByMachine = new Map();
+  for (const s of schedules) {
+    // Requires a connection with dateStrings: true, so dates arrive as 'YYYY-MM-DD' text.
+    const schedule = { ...s, items: scheduleItems.filter((i) => i.schedule_id === s.id) };
+    if (!schedulesByMachine.has(s.machine_id)) schedulesByMachine.set(s.machine_id, []);
+    schedulesByMachine.get(s.machine_id).push(schedule);
+  }
 
   // Group slots by machine
   const machines = new Map();
@@ -114,9 +127,11 @@ async function simulateSales(conn, { days = DAYS } = {}) {
         const slot = weightedPick(machineSlots, (s) => productWeight(s, hour), random);
         const quantity = random() < 0.05 ? 2 : 1;
         const payment = weightedPick(PAYMENTS, (p) => p[1], random)[0];
+        const soldAtText = toSqlDateTime(soldAt);
+        const { price } = resolvePrice(slot, schedulesByMachine.get(slot.machine_id) || [], soldAtText);
         rows.push([
           slot.machine_id, slot.location_id, slot.slot_id, slot.product_id,
-          quantity, slot.price, slot.price * quantity, payment, toSqlDateTime(soldAt),
+          quantity, price, price * quantity, payment, soldAtText,
         ]);
       }
     }

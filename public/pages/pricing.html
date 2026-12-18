@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>Pricing <span class="jp">価格管理</span></h1>
+    </div>
+
+    <div class="card table-wrap">
+      <div class="card-head" style="padding:16px 16px 0">
+        <h3>Scheduled price changes <span class="jp">価格改定予約</span></h3>
+        <div class="toolbar" style="margin:0">
+          <select id="status-filter">
+            <option value="">All (すべて)</option>
+            <option value="PENDING" selected>Pending 予約中</option>
+            <option value="APPLIED">Applied 適用済</option>
+            <option value="CANCELLED">Cancelled 取消</option>
+          </select>
+          <button id="apply-btn" class="btn btn-small btn-secondary">Apply due now 今すぐ適用</button>
+          <button id="add-btn" class="btn btn-small">+ Schedule a change 予約</button>
+        </div>
+      </div>
+      <p class="hint" style="padding:12px 16px 0;margin:0">Changes are applied automatically by a background job (checked every minute). 毎分自動適用</p>
+      <table>
+        <thead><tr>
+          <th>Effective at <span class="jp">適用日時</span></th>
+          <th>Product <span class="jp">商品</span></th>
+          <th>Scope <span class="jp">対象</span></th>
+          <th class="num">Old <span class="jp">旧価格</span></th>
+          <th class="num">New <span class="jp">新価格</span></th>
+          <th>Status <span class="jp">状態</span></th>
+          <th>Note <span class="jp">備考</span></th>
+          <th></th>
+        </tr></thead>
+        <tbody id="change-rows"></tbody>
+      </table>
+    </div>
+
+    <div class="card table-wrap">
+      <h3 style="padding:16px 16px 0">Time-of-day schedules, all machines <span class="jp">時間帯別価格一覧</span></h3>
+      <p class="hint" style="padding:0 16px;margin:0">Edit schedules on each machine's Slots page. (編集は各自販機の画面で)</p>
+      <table>
+        <thead><tr>
+          <th>Machine <span class="jp">自販機</span></th>
+          <th>Name <span class="jp">名称</span></th>
+          <th>Hours <span class="jp">時間帯</span></th>
+          <th>Period <span class="jp">適用期間</span></th>
+          <th>Prices <span class="jp">価格</span></th>
+          <th>Status <span class="jp">状態</span></th>
+        </tr></thead>
+        <tbody id="schedule-rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="change-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <label>Product <span class="jp">商品</span> *</label>
+      <select name="product_id" id="product-select" required></select>
+      <label>Scope <span class="jp">対象</span></label>
+      <select name="machine_id" id="machine-select"></select>
+      <p class="hint" id="scope-hint">All machines: changes the product's base price. One machine: sets that machine's slot price.</p>
+      <div class="form-grid">
+        <div>
+          <label>New price (¥) <span class="jp">新価格</span> *</label>
+          <input name="new_price" type="number" min="0" required>
+        </div>
+        <div>
+          <label>Effective at <span class="jp">適用日時</span> *</label>
+          <input name="effective_at" type="datetime-local" required>
+        </div>
+      </div>
+      <label>Note <span class="jp">備考</span></label>
+      <input name="note" maxlength="255" placeholder="e.g. Supplier price increase">
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Schedule <span class="jp" style="color:#dbe7f5">予約</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/pricing.js"></script>
+</body>
+</html>

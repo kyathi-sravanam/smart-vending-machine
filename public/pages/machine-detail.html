@@ -25,12 +25,74 @@
         <span><i class="dot dot-sold_out"></i>Sold out <span class="jp">売切</span></span>
         <span><i class="dot dot-unassigned"></i>Unassigned <span class="jp">未割当</span></span>
         <span class="admin-only jp">Click a slot to edit (スロットをクリックして編集)</span>
+        <span style="margin-left:auto;display:flex;gap:6px;align-items:center">
+          <label for="preview-at" style="margin:0;font-weight:normal">Prices at <span class="jp">価格表示時刻</span></label>
+          <input type="datetime-local" id="preview-at" style="width:auto;margin:0;padding:4px 6px">
+          <button type="button" class="btn btn-small btn-secondary" id="preview-now">Now</button>
+        </span>
       </div>
       <div class="slot-grid-wrap">
         <div id="grid" class="slot-grid"></div>
       </div>
     </div>
+
+    <div class="card table-wrap">
+      <div class="card-head" style="padding:16px 16px 0">
+        <h3>Price schedules <span class="jp">時間帯別価格（最大3件）</span></h3>
+        <button id="add-schedule-btn" class="btn btn-small admin-only">+ Add schedule 追加</button>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Name <span class="jp">名称</span></th>
+          <th>Hours <span class="jp">時間帯</span></th>
+          <th>Period <span class="jp">適用期間</span></th>
+          <th>Prices <span class="jp">価格</span></th>
+          <th>Status <span class="jp">状態</span></th>
+          <th class="admin-only"></th>
+        </tr></thead>
+        <tbody id="schedule-rows"></tbody>
+      </table>
+    </div>
   </main>
+
+  <!-- Add / edit a time-of-day price schedule -->
+  <dialog id="schedule-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <label>Name <span class="jp">名称</span> *</label>
+      <input name="name" required maxlength="100" placeholder="e.g. Morning Commute Discount">
+      <div class="form-grid">
+        <div>
+          <label>Start time <span class="jp">開始時刻</span> *</label>
+          <input name="start_time" type="time" required>
+        </div>
+        <div>
+          <label>End time <span class="jp">終了時刻</span> *</label>
+          <input name="end_time" type="time" required>
+        </div>
+        <div>
+          <label>Effective from <span class="jp">適用開始日</span> *</label>
+          <input name="effective_from" type="date" required>
+        </div>
+        <div>
+          <label>Effective to <span class="jp">適用終了日</span></label>
+          <input name="effective_to" type="date">
+        </div>
+      </div>
+      <p class="hint">An end time earlier than the start crosses midnight (e.g. 22:00 → 05:00). Leave a price empty to keep the normal price. (空欄は通常価格)</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Product <span class="jp">商品</span></th><th class="num">Normal <span class="jp">通常</span></th><th class="num">Schedule price <span class="jp">時間帯価格</span></th></tr></thead>
+          <tbody id="schedule-items"></tbody>
+        </table>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Save <span class="jp" style="color:#dbe7f5">保存</span></button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Edit one slot -->
   <dialog id="slot-dialog">

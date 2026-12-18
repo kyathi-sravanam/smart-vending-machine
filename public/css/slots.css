@@ -60,6 +60,8 @@
 .slot-name { font-weight: 600; line-height: 1.25; flex: 1; }
 .slot-price { font-weight: 700; }
 .slot-price .override { color: var(--low); font-size: 0.75rem; margin-left: 4px; }
+.slot-price .scheduled { color: var(--cold); font-size: 0.72rem; margin-left: 4px; font-weight: 600; }
+.schedule-input { width: 110px; margin: 0; text-align: right; }
 
 .qty-bar { height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; }
 .qty-bar span { display: block; height: 100%; background: var(--ok); }

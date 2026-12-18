@@ -13,7 +13,7 @@ USE vending_db;
 
 -- Drop in any order by disabling foreign-key checks temporarily.
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS restock_tasks, visits, sales, stock_movements,
+DROP TABLE IF EXISTS scheduled_price_changes, restock_tasks, visits, sales, stock_movements,
   vehicle_stock, warehouse_stock, vehicles, warehouses,
   price_schedule_items, price_schedules, machine_slots,
   products, machines, locations, users;
@@ -127,6 +127,29 @@ CREATE TABLE price_schedule_items (
   PRIMARY KEY (schedule_id, product_id),
   FOREIGN KEY (schedule_id) REFERENCES price_schedules(id) ON DELETE CASCADE,
   FOREIGN KEY (product_id) REFERENCES products(id)
+);
+
+-- A price change that takes effect automatically at a future time (e.g. April price revision).
+-- machine_id NULL = change the product's base price everywhere;
+-- otherwise set the slot price for that product on one machine.
+-- A background job applies due rows and records the old price for the audit trail.
+CREATE TABLE scheduled_price_changes (
+  id           INT AUTO_INCREMENT PRIMARY KEY,
+  product_id   INT NOT NULL,
+  machine_id   INT NULL,
+  new_price    INT NOT NULL,
+  old_price    INT NULL,
+  effective_at DATETIME NOT NULL,
+  status       ENUM('PENDING', 'APPLIED', 'CANCELLED') NOT NULL DEFAULT 'PENDING',
+  applied_at   DATETIME NULL,
+  note         VARCHAR(255),
+  created_by   INT NULL,
+  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_price_changes_due (status, effective_at),
+  FOREIGN KEY (product_id) REFERENCES products(id),
+  FOREIGN KEY (machine_id) REFERENCES machines(id),
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+  CHECK (new_price >= 0)
 );
 
 -- ---------------------------------------------------------------------
