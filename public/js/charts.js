@@ -1,4 +1,4 @@
-// Shared chart styling on top of Chart.js (loaded from a CDN by each page that draws charts).
+// Shared chart styling on top of Chart.js (public/vendor/chart.umd.min.js, loaded by each page that draws charts).
 // Rules: one measure per chart (never two y-axes), thin lines, bars rounded only at the
 // data end, solid hairline grid, a legend only when there are 2+ series, and every chart
 // has a "View as table" twin so no value is only readable by hovering.
