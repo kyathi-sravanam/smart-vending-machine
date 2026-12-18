@@ -1,0 +1,46 @@
+// Shared page frame: header + navigation. Each page calls layout.init('<key>').
+const layout = {
+  NAV: [
+    { key: 'home',      href: '/index.html',           en: 'Home',      ja: 'ホーム' },
+    { key: 'machines',  href: '/pages/machines.html',  en: 'Machines',  ja: '自販機' },
+    { key: 'products',  href: '/pages/products.html',  en: 'Products',  ja: '商品' },
+    { key: 'locations', href: '/pages/locations.html', en: 'Locations', ja: '設置場所' },
+  ],
+
+  // Returns the logged-in user, or null (and redirects) if not allowed.
+  init(activeKey, roles) {
+    const user = auth.requireAuth(roles);
+    if (!user) return null;
+
+    // Static markup only (no user data), so innerHTML is safe here.
+    const header = document.createElement('header');
+    header.className = 'topbar';
+    header.innerHTML = `
+      <strong>Smart Vending <span class="jp">スマート自販機管理</span></strong>
+      <div class="topbar-user">
+        <span class="user-info"></span>
+        <button type="button" class="btn btn-light logout">Log out <span class="jp">ログアウト</span></button>
+      </div>`;
+    header.querySelector('.user-info').textContent = `${user.name} (${user.role})`;
+    header.querySelector('.logout').addEventListener('click', auth.logout);
+
+    const nav = document.createElement('nav');
+    nav.className = 'mainnav';
+    for (const item of layout.NAV) {
+      const link = document.createElement('a');
+      link.href = item.href;
+      link.textContent = item.en;
+      const ja = document.createElement('span');
+      ja.className = 'jp';
+      ja.textContent = item.ja;
+      link.append(ja);
+      if (item.key === activeKey) link.classList.add('active');
+      nav.append(link);
+    }
+
+    document.body.prepend(header, nav);
+    // CSS shows .admin-only elements only when body has this class.
+    if (user.role === 'ADMIN') document.body.classList.add('is-admin');
+    return user;
+  },
+};

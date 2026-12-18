@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Locations - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>Locations <span class="jp">設置場所</span></h1>
+      <button id="add-btn" class="btn admin-only">+ Add Location <span class="jp" style="color:#dbe7f5">登録</span></button>
+    </div>
+
+    <div class="card filters">
+      <select id="filter-active">
+        <option value="1">Active only (稼働中)</option>
+        <option value="0">Inactive only (停止中)</option>
+        <option value="">All (すべて)</option>
+      </select>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name <span class="jp">名称</span></th>
+            <th>Type <span class="jp">種別</span></th>
+            <th>Address <span class="jp">住所</span></th>
+            <th class="num">Monthly Fee <span class="jp">月額固定費</span></th>
+            <th class="num">Sales Fee <span class="jp">売上手数料</span></th>
+            <th class="num">Machines <span class="jp">台数</span></th>
+            <th>Status <span class="jp">状態</span></th>
+            <th class="admin-only"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="form-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <div class="form-grid">
+        <div class="span-2">
+          <label>Name <span class="jp">名称</span> *</label>
+          <input name="name" required maxlength="150">
+        </div>
+        <div>
+          <label>Type <span class="jp">種別</span></label>
+          <select name="location_type">
+            <option value="OFFICE">Office (オフィス)</option>
+            <option value="STATION">Station (駅)</option>
+            <option value="SCHOOL">School (学校)</option>
+            <option value="HOSPITAL">Hospital (病院)</option>
+            <option value="FACTORY">Factory (工場)</option>
+            <option value="OUTDOOR">Outdoor (屋外)</option>
+            <option value="OTHER" selected>Other (その他)</option>
+          </select>
+        </div>
+        <div>
+          <label>Prefecture <span class="jp">都道府県</span> *</label>
+          <input name="prefecture" required maxlength="20" value="Tokyo">
+        </div>
+        <div class="span-2">
+          <label>Address <span class="jp">住所</span> *</label>
+          <input name="address" required maxlength="255">
+        </div>
+        <div>
+          <label>Latitude <span class="jp">緯度</span></label>
+          <input name="latitude" type="number" step="0.000001" min="-90" max="90">
+        </div>
+        <div>
+          <label>Longitude <span class="jp">経度</span></label>
+          <input name="longitude" type="number" step="0.000001" min="-180" max="180">
+        </div>
+        <div>
+          <label>Monthly Fee (¥) <span class="jp">月額固定費</span></label>
+          <input name="fee_fixed_monthly" type="number" min="0" step="1" value="0">
+        </div>
+        <div>
+          <label>Sales Fee (%) <span class="jp">売上手数料</span></label>
+          <input name="fee_percent" type="number" min="0" max="100" step="0.01" value="0">
+        </div>
+        <div>
+          <label>Contact Name <span class="jp">担当者</span></label>
+          <input name="contact_name" maxlength="100">
+        </div>
+        <div>
+          <label>Contact Phone <span class="jp">電話番号</span></label>
+          <input name="contact_phone" maxlength="20">
+        </div>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Save <span class="jp" style="color:#dbe7f5">保存</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/locations.js"></script>
+</body>
+</html>

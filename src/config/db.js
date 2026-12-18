@@ -10,7 +10,9 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
-  timezone: '+09:00', // Japan Standard Time
+  timezone: '+09:00',   // Japan Standard Time
+  dateStrings: true,    // return dates as '2026-04-01' text, not JS Date objects (avoids timezone shifts)
+  decimalNumbers: true, // return DECIMAL/SUM() results as numbers, not strings
 });
 
 module.exports = pool;

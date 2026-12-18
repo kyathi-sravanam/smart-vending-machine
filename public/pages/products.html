@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>Products <span class="jp">商品</span></h1>
+      <button id="add-btn" class="btn admin-only">+ Add Product <span class="jp" style="color:#dbe7f5">登録</span></button>
+    </div>
+
+    <div class="card filters">
+      <input id="search" type="search" placeholder="Search name / SKU (検索)">
+      <select id="filter-category"></select>
+      <select id="filter-active">
+        <option value="1">Active only (販売中)</option>
+        <option value="0">Inactive only (販売終了)</option>
+        <option value="">All (すべて)</option>
+      </select>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU <span class="jp">商品コード</span></th>
+            <th>Name <span class="jp">商品名</span></th>
+            <th>Category <span class="jp">カテゴリ</span></th>
+            <th class="num">Volume <span class="jp">容量</span></th>
+            <th class="num">Price <span class="jp">販売価格</span></th>
+            <th class="num">Cost <span class="jp">原価</span></th>
+            <th class="num">Margin <span class="jp">粗利率</span></th>
+            <th>Temp <span class="jp">温度</span></th>
+            <th class="num">Slots <span class="jp">スロット数</span></th>
+            <th>Status <span class="jp">状態</span></th>
+            <th class="admin-only"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="form-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <div class="form-grid">
+        <div>
+          <label>SKU <span class="jp">商品コード</span> *</label>
+          <input name="sku" required maxlength="30" placeholder="DRK-013">
+        </div>
+        <div>
+          <label>Category <span class="jp">カテゴリ</span> *</label>
+          <input name="category" required maxlength="50" list="category-list">
+          <datalist id="category-list"></datalist>
+        </div>
+        <div class="span-2">
+          <label>Name <span class="jp">商品名</span> *</label>
+          <input name="name" required maxlength="150">
+        </div>
+        <div>
+          <label>Price (¥) <span class="jp">販売価格</span> *</label>
+          <input name="base_price" type="number" required min="0" step="1">
+        </div>
+        <div>
+          <label>Cost (¥) <span class="jp">原価</span> *</label>
+          <input name="cost_price" type="number" required min="0" step="1">
+        </div>
+        <div>
+          <label>Volume (ml) <span class="jp">容量</span></label>
+          <input name="volume_ml" type="number" min="1" max="5000" step="1">
+        </div>
+        <div>
+          <label>Temperature <span class="jp">温度</span></label>
+          <select name="temp_type">
+            <option value="COLD" selected>Cold (つめた〜い)</option>
+            <option value="HOT">Hot (あったか〜い)</option>
+            <option value="BOTH">Both (両方)</option>
+          </select>
+        </div>
+        <div class="span-2">
+          <label>Image URL <span class="jp">画像URL</span></label>
+          <input name="image_url" maxlength="255">
+        </div>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Save <span class="jp" style="color:#dbe7f5">保存</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/products.js"></script>
+</body>
+</html>

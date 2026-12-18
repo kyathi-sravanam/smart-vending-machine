@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machines - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>Machines <span class="jp">自販機</span></h1>
+      <button id="add-btn" class="btn admin-only">+ Add Machine <span class="jp" style="color:#dbe7f5">登録</span></button>
+    </div>
+
+    <div class="card filters">
+      <select id="filter-status">
+        <option value="">All statuses (全状態)</option>
+        <option value="ACTIVE">Active (稼働中)</option>
+        <option value="MAINTENANCE">Maintenance (メンテナンス)</option>
+        <option value="INACTIVE">Inactive (停止)</option>
+      </select>
+      <select id="filter-location"></select>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code <span class="jp">機械番号</span></th>
+            <th>Model <span class="jp">機種</span></th>
+            <th>Location <span class="jp">設置場所</span></th>
+            <th>Layout <span class="jp">配置</span></th>
+            <th class="num">Fill Rate <span class="jp">充填率</span></th>
+            <th class="num">Low Stock <span class="jp">在庫少</span></th>
+            <th class="num">Sold Out <span class="jp">売切</span></th>
+            <th>Status <span class="jp">状態</span></th>
+            <th>Installed <span class="jp">設置日</span></th>
+            <th class="admin-only"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="form-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <div class="form-grid">
+        <div>
+          <label>Machine Code <span class="jp">機械番号</span> *</label>
+          <input name="machine_code" required maxlength="20" placeholder="VM-0009">
+        </div>
+        <div>
+          <label>Model <span class="jp">機種</span> *</label>
+          <input name="model" required maxlength="100">
+        </div>
+        <div class="span-2">
+          <label>Location <span class="jp">設置場所</span></label>
+          <select name="location_id" id="form-location"></select>
+        </div>
+        <div>
+          <label>Status <span class="jp">状態</span></label>
+          <select name="status">
+            <option value="ACTIVE" selected>Active (稼働中)</option>
+            <option value="MAINTENANCE">Maintenance (メンテナンス)</option>
+            <option value="INACTIVE">Inactive (停止)</option>
+          </select>
+        </div>
+        <div>
+          <label>Installed Date <span class="jp">設置日</span></label>
+          <input name="installed_at" type="date">
+        </div>
+        <div>
+          <label>Slot Rows <span class="jp">段数</span> *</label>
+          <input name="slot_rows" type="number" required min="1" max="10" value="3">
+        </div>
+        <div>
+          <label>Slot Columns <span class="jp">列数</span> *</label>
+          <input name="slot_cols" type="number" required min="1" max="12" value="5">
+        </div>
+        <p class="span-2 jp" id="layout-note" style="margin:0 0 12px">Empty slots are created automatically. (スロットは自動作成されます)</p>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Save <span class="jp" style="color:#dbe7f5">保存</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/machines.js"></script>
+</body>
+</html>

@@ -6,5 +6,8 @@ const router = express.Router();
 router.use('/health', require('./health.routes'));
 router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./user.routes'));
+router.use('/locations', require('./location.routes'));
+router.use('/products', require('./product.routes'));
+router.use('/machines', require('./machine.routes'));
 
 module.exports = router;

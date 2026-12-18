@@ -1,9 +1,7 @@
-const user = auth.requireAuth();
+const user = layout.init('home');
 
 if (user) {
   document.getElementById('user-name').textContent = user.name;
-  document.getElementById('user-info').textContent = `${user.name} (${user.role})`;
-  document.getElementById('logout').addEventListener('click', auth.logout);
 
   api.get('/health')
     .then((data) => {
