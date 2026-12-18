@@ -31,6 +31,7 @@ function buildWhere({ from, to, machine_id, product_id, location_id, payment_met
   }
   return { where: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '', params };
 }
+exports.buildWhere = buildWhere; // reused by the analytics model
 
 const BASE_SELECT = `
   SELECT s.*, m.machine_code, l.name AS location_name, sl.slot_code, p.sku, p.name AS product_name

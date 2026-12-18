@@ -3,24 +3,87 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Home - Smart Vending Platform</title>
+  <title>Dashboard - Smart Vending Platform</title>
   <link rel="stylesheet" href="/css/base.css">
 </head>
 <body>
   <main class="container">
-    <div class="card">
-      <h2>Welcome <span class="jp">ようこそ</span>, <span id="user-name"></span></h2>
-      <p>The dashboard will appear here in Phase 7.</p>
+    <div class="page-header">
+      <h1>Dashboard <span class="jp">ダッシュボード</span></h1>
+      <div class="toolbar" style="margin:0">
+        <span id="as-of" class="hint" style="margin:0"></span>
+        <button id="refresh" class="btn btn-small btn-secondary">Refresh 更新</button>
+      </div>
     </div>
 
-    <div class="card">
-      <h3>System Status <span class="jp">システム状態</span></h3>
-      <div id="status" class="alert">Checking… <span class="jp">確認中</span></div>
+    <div class="stats" id="kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h3>Daily revenue, last 30 days <span class="jp">日別売上（30日間）</span></h3>
+        </div>
+        <div class="chart-box"><canvas id="trend-chart" aria-label="Daily revenue for the last 30 days compared with the same weekdays 4 weeks earlier"></canvas></div>
+        <details class="table-view" id="trend-table"></details>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Top products, 30 days <span class="jp">売れ筋商品</span></h3>
+          <a href="/pages/analytics.html">Analytics →</a>
+        </div>
+        <div class="chart-box"><canvas id="products-chart" aria-label="Top 5 products by revenue"></canvas></div>
+        <details class="table-view" id="products-table"></details>
+      </div>
+    </div>
+
+    <div class="grid-even">
+      <div class="card">
+        <h3>Revenue by location, 30 days <span class="jp">設置場所別売上</span></h3>
+        <div class="chart-box short"><canvas id="locations-chart" aria-label="Revenue by location"></canvas></div>
+        <details class="table-view" id="locations-table"></details>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Stockout alerts <span class="jp">欠品アラート</span></h3>
+          <a href="/pages/inventory.html#stockouts">All alerts →</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Status</th><th>Machine</th><th>Slot</th><th>Product</th><th class="num">Stock</th><th class="num">Days left</th>
+            </tr></thead>
+            <tbody id="alert-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <div class="card-head" style="padding:16px 16px 0">
+        <h3>Machine performance, 30 days <span class="jp">自販機別実績</span></h3>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Machine <span class="jp">自販機</span></th>
+          <th>Location <span class="jp">設置場所</span></th>
+          <th>Status <span class="jp">状態</span></th>
+          <th class="num">Revenue <span class="jp">売上</span></th>
+          <th class="num">vs prev. 30d <span class="jp">前期比</span></th>
+          <th class="num">Per day <span class="jp">日販</span></th>
+          <th class="num">Transactions <span class="jp">取引数</span></th>
+          <th class="num">Fill rate <span class="jp">充填率</span></th>
+          <th class="num">Low / Sold out <span class="jp">在庫少・売切</span></th>
+        </tr></thead>
+        <tbody id="perf-rows"></tbody>
+      </table>
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script src="/js/auth.js"></script>
   <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/charts.js"></script>
   <script src="/js/layout.js"></script>
   <script src="/js/pages/home.js"></script>
 </body>

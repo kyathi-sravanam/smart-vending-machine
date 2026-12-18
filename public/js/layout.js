@@ -1,8 +1,9 @@
 // Shared page frame: header + navigation. Each page calls layout.init('<key>').
 const layout = {
   NAV: [
-    { key: 'home',      href: '/index.html',           en: 'Home',      ja: 'ホーム' },
-    { key: 'sales',     href: '/pages/sales.html',     en: 'Sales',     ja: '売上' },
+    { key: 'home',      href: '/index.html',           en: 'Dashboard', ja: 'ダッシュボード' },
+    { key: 'analytics', href: '/pages/analytics.html', en: 'Analytics', ja: '売上分析' },
+    { key: 'sales',     href: '/pages/sales.html',     en: 'Sales',     ja: '販売履歴' },
     { key: 'inventory', href: '/pages/inventory.html', en: 'Inventory', ja: '在庫' },
     { key: 'machines',  href: '/pages/machines.html',  en: 'Machines',  ja: '自販機' },
     { key: 'products',  href: '/pages/products.html',  en: 'Products',  ja: '商品' },

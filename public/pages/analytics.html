@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Analytics - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>Sales Analytics <span class="jp">売上分析</span></h1>
+    </div>
+
+    <!-- One filter row scopes every chart and table on the page -->
+    <form id="filters" class="card filters">
+      <label>Period <span class="jp">期間</span>
+        <select id="preset">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </label>
+      <label>From <span class="jp">開始</span><input type="date" name="from"></label>
+      <label>To <span class="jp">終了</span><input type="date" name="to"></label>
+      <label>Location <span class="jp">設置場所</span><select name="location_id" id="f-location"></select></label>
+      <label>Machine <span class="jp">自販機</span><select name="machine_id" id="f-machine"></select></label>
+      <label>Product <span class="jp">商品</span><select name="product_id" id="f-product"></select></label>
+    </form>
+
+    <div class="stats" id="kpis"></div>
+
+    <div class="card">
+      <h3>Daily revenue <span class="jp">日別売上推移</span></h3>
+      <div class="chart-box"><canvas id="daily-chart" aria-label="Daily revenue"></canvas></div>
+      <details class="table-view" id="daily-table"></details>
+    </div>
+
+    <div class="grid-even">
+      <div class="card">
+        <h3>Revenue by hour of day <span class="jp">時間帯別売上</span></h3>
+        <div class="chart-box short"><canvas id="hour-chart" aria-label="Revenue by hour of day"></canvas></div>
+        <details class="table-view" id="hour-table"></details>
+      </div>
+      <div class="card">
+        <h3>Average revenue by weekday <span class="jp">曜日別平均売上</span></h3>
+        <div class="chart-box short"><canvas id="weekday-chart" aria-label="Average revenue by weekday"></canvas></div>
+        <details class="table-view" id="weekday-table"></details>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Product sales <span class="jp">商品別売上</span></h3>
+      <div class="chart-box"><canvas id="product-chart" aria-label="Top 10 products by revenue"></canvas></div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr>
+            <th>SKU</th><th>Product <span class="jp">商品</span></th><th>Category <span class="jp">カテゴリ</span></th>
+            <th class="num">Units <span class="jp">販売数</span></th>
+            <th class="num">Revenue <span class="jp">売上</span></th>
+            <th class="num">Share <span class="jp">構成比</span></th>
+            <th class="num">Gross profit <span class="jp">粗利</span></th>
+            <th class="num">Margin <span class="jp">粗利率</span></th>
+          </tr></thead>
+          <tbody id="product-rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-even">
+      <div class="card table-wrap">
+        <h3 style="padding:16px 16px 0">By machine <span class="jp">自販機別</span></h3>
+        <table>
+          <thead><tr>
+            <th>Machine</th><th>Location</th>
+            <th class="num">Revenue</th><th class="num">Per day</th><th class="num">Share</th>
+          </tr></thead>
+          <tbody id="machine-rows"></tbody>
+        </table>
+      </div>
+      <div class="card table-wrap">
+        <h3 style="padding:16px 16px 0">By location <span class="jp">設置場所別</span></h3>
+        <table>
+          <thead><tr>
+            <th>Location</th><th>Type</th><th class="num">Machines</th>
+            <th class="num">Revenue</th><th class="num">Share</th>
+          </tr></thead>
+          <tbody id="location-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/analytics.js"></script>
+</body>
+</html>

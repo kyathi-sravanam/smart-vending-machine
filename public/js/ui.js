@@ -50,7 +50,8 @@ const ui = {
     if (sub) {
       const s = document.createElement('div');
       s.className = 'stat-sub';
-      s.textContent = sub;
+      if (sub instanceof Node) s.append(sub);
+      else s.textContent = sub;
       box.append(s);
     }
     return box;
@@ -70,6 +71,20 @@ const ui = {
     wrap.className = 'actions';
     wrap.append(...buttons);
     return wrap;
+  },
+
+  // "▲ 8.6%" / "▼ 2.7%" with arrow + sign, so the meaning never depends on color alone.
+  delta(pct, suffix = '') {
+    const span = document.createElement('span');
+    if (pct === null || pct === undefined) {
+      span.className = 'delta delta-flat';
+      span.textContent = '— no comparison';
+      return span;
+    }
+    const up = pct > 0;
+    span.className = `delta ${pct === 0 ? 'delta-flat' : up ? 'delta-up' : 'delta-down'}`;
+    span.textContent = `${pct === 0 ? '■' : up ? '▲' : '▼'} ${up ? '+' : ''}${pct}%${suffix}`;
+    return span;
   },
 
   badge(text, kind = 'neutral') {
