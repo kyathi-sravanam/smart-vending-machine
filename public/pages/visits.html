@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visits - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>Visit Planning <span class="jp">巡回管理</span></h1>
+      <div class="toolbar" style="margin:0 0 16px">
+        <button id="auto-btn" class="btn">Auto-plan <span class="jp" style="color:#dbe7f5">自動計画</span></button>
+        <button id="new-btn" class="btn btn-secondary">+ New visit 新規</button>
+      </div>
+    </div>
+
+    <form id="filters" class="card filters">
+      <label>From <span class="jp">開始</span><input type="date" name="from"></label>
+      <label>To <span class="jp">終了</span><input type="date" name="to"></label>
+      <label>Operator <span class="jp">担当者</span><select name="operator_id" class="operator-options"></select></label>
+      <label>Status <span class="jp">状態</span>
+        <select name="status">
+          <option value="">All (すべて)</option>
+          <option value="SCHEDULED">Scheduled 予定</option>
+          <option value="IN_PROGRESS">In progress 作業中</option>
+          <option value="COMPLETED">Completed 完了</option>
+          <option value="CANCELLED">Cancelled 中止</option>
+        </select>
+      </label>
+    </form>
+
+    <div class="stats" id="summary"></div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead><tr>
+          <th>Date <span class="jp">予定日</span></th>
+          <th>Operator <span class="jp">担当者</span></th>
+          <th>Machine <span class="jp">自販機</span></th>
+          <th>Location <span class="jp">設置場所</span></th>
+          <th>Status <span class="jp">状態</span></th>
+          <th class="num">Tasks <span class="jp">作業</span></th>
+          <th class="num">Units <span class="jp">補充本数</span></th>
+          <th>Completed <span class="jp">完了時刻</span></th>
+          <th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <dialog id="auto-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <p class="hint" style="margin:0 0 12px">Creates a visit for every active machine with sold-out, low, or at-risk slots, with restock tasks filled to capacity. (欠品リスクのある自販機の訪問を自動作成)</p>
+      <label>Date <span class="jp">予定日</span> *</label>
+      <input type="date" name="scheduled_date" required>
+      <label>Operator <span class="jp">担当者</span> *</label>
+      <select name="operator_id" class="operator-options" required></select>
+      <label>Include slots running out within <span class="jp">欠品予測</span></label>
+      <select name="within_days">
+        <option value="1">1 day</option>
+        <option value="2" selected>2 days</option>
+        <option value="3">3 days</option>
+      </select>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Create visits <span class="jp" style="color:#dbe7f5">作成</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="new-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <label>Date <span class="jp">予定日</span> *</label>
+      <input type="date" name="scheduled_date" required>
+      <label>Operator <span class="jp">担当者</span> *</label>
+      <select name="operator_id" class="operator-options" required></select>
+      <label>Machine <span class="jp">自販機</span> *</label>
+      <select name="machine_id" id="machine-select" required></select>
+      <label>Notes <span class="jp">備考</span></label>
+      <input name="notes" maxlength="500">
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Create <span class="jp" style="color:#dbe7f5">作成</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/visits.js"></script>
+</body>
+</html>

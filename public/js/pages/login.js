@@ -1,6 +1,6 @@
 // Already logged in? Skip the login page.
 if (auth.getToken()) {
-  window.location.href = '/index.html';
+  window.location.href = auth.homeFor(auth.getUser());
 }
 
 const form = document.getElementById('login-form');
@@ -18,7 +18,7 @@ form.addEventListener('submit', async (event) => {
       password: document.getElementById('password').value,
     });
     auth.saveSession(token, user);
-    window.location.href = '/index.html';
+    window.location.href = auth.homeFor(user); // operators go straight to their route
   } catch (err) {
     errorBox.textContent = err.message;
     errorBox.classList.remove('hidden');

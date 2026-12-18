@@ -1,0 +1,43 @@
+/* Field operations: phone-first, big touch targets (>= 44px), one column. */
+.field { max-width: 720px; }
+/* Let long names wrap so number columns (e.g. "To load") stay on screen on phones. */
+.field th, .field td { white-space: normal; padding: 8px 10px; }
+.field .badge { white-space: nowrap; }
+
+.visit-card {
+  display: block; background: var(--surface); border: 1px solid var(--border);
+  border-left: 5px solid var(--primary); border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 10px; color: inherit; text-decoration: none;
+}
+.visit-card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.visit-card.status-IN_PROGRESS { border-left-color: #d97706; }
+.visit-card.status-COMPLETED { border-left-color: #16a34a; opacity: 0.8; }
+.visit-card.status-CANCELLED { border-left-color: #9ca3af; opacity: 0.6; }
+.visit-card .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.visit-card .title { font-size: 1.1rem; font-weight: 700; }
+.visit-card .sub { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+
+.progress { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-top: 10px; }
+.progress span { display: block; height: 100%; background: #16a34a; }
+
+.task {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 10px;
+}
+.task.DONE { background: #f0fdf4; border-color: #bbf7d0; }
+.task.SKIPPED { background: #f9fafb; color: var(--muted); }
+.task-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.task-slot { font-size: 1.4rem; font-weight: 800; margin-right: 10px; }
+.task-name { font-weight: 600; }
+.task-meta { font-size: 0.88rem; color: var(--muted); margin: 6px 0 10px; }
+.task-actions { display: flex; gap: 8px; align-items: center; }
+.task-actions input { width: 90px; margin: 0; font-size: 1.1rem; text-align: center; min-height: 44px; }
+.task-actions .btn { min-height: 44px; }
+
+.sticky-actions {
+  position: sticky; bottom: 0; background: var(--bg); padding: 12px 0;
+  display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border);
+}
+.sticky-actions .btn { flex: 1; min-height: 48px; font-size: 1rem; }
+.btn-success { background: #15803d; }
+.btn-success:hover { background: #166534; }

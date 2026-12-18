@@ -15,9 +15,10 @@ Built with plain **HTML/CSS/JavaScript**, **Node.js + Express**, and **MySQL**. 
 | **Sales** | Records each vend with row locking, so two buyers can't both get the last can. Paginated history with filters and a payment-method mix (IC card, cash, QR, credit). |
 | **Machines and slots** | Visual slot grid for each machine. Assign products per slot with HOT/COLD compatibility checks, capacity, restock level and per-slot price overrides. Resize the layout. |
 | **Inventory** | Warehouse, truck and machine stock. Receive supplier deliveries (入荷), load and return trucks (積込/返却), restock machines (補充), and correct stock counts (棚卸). Every change is written to an audit ledger. |
+| **Field operations** | Visits with restock tasks generated automatically from stockout risk, and one-click auto-planning of a day's route. Each operator gets a loading list (積込リスト: needed vs. on truck) with one-tap loading, plus a phone-friendly visit screen (start → restock each slot → complete). Restocking a task updates the inventory and the ledger in the same transaction. |
 | **Stockout detection** | Lists sold-out and low slots, and predicts slots that will run out within N days from the last 7 days' sales rate. Shows days of stock cover per product. |
 | **Products and locations** | Product master with price and cost. Locations with a fixed monthly fee and/or a percentage of sales. |
-| **Users and roles** | JWT login with **Admin** and **Operator** roles. Operators can only move stock with the truck assigned to them. |
+| **Users and roles** | JWT login with **Admin** and **Operator** roles. Operators land on their route after login, see only their own visits, and can only move stock with the truck assigned to them. |
 
 The interface is in English with Japanese labels, and all dates and times use Japan Standard Time.
 
@@ -98,6 +99,7 @@ All endpoints are under `/api` and need `Authorization: Bearer <token>`, except 
 | Slots | `GET /machines/:id/slots`, `PATCH /machines/:id/slots/:slotId` |
 | Sales | `GET /sales` (filters + pagination), `POST /sales` |
 | Inventory | `GET /inventory/overview`, `/stockouts`, `/warehouses`, `/vehicles`, `/movements`; `POST /inventory/purchase`, `/transfer`, `/restock`, `/adjust` |
+| Visits | `GET /visits`, `GET /visits/load-list`, `GET /visits/:id`; `POST /visits`, `/visits/auto-plan`, `/visits/:id/cancel` *(admin)*; `POST /visits/:id/start`, `/visits/:id/complete`, `/visits/:id/tasks/:taskId/complete`, `/visits/:id/tasks/:taskId/skip` |
 | Reporting | `GET /dashboard`, `GET /analytics` |
 
 ## Project structure
@@ -120,7 +122,7 @@ All endpoints are under `/api` and need `Authorization: Bearer <token>`, except 
 ## Roadmap
 
 - [x] Phases 0–7: setup, schema, auth, master data, slots, sales, inventory, dashboard and analytics
-- [ ] Operator field operations: visit schedules, restock tasks, mobile route view
+- [x] Operator field operations: visit schedules, restock tasks, loading list, mobile route view
 - [ ] Dynamic pricing: up to 3 time-based price schedules per machine
 - [ ] 7-day sales forecasting
 - [ ] Reports with CSV export and location fee settlement

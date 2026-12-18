@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visit - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/field.css">
+</head>
+<body>
+  <main class="container field">
+    <p><a id="back" href="#">← Back (戻る)</a></p>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 id="title" style="margin:0"></h2>
+        <span id="status"></span>
+      </div>
+      <p id="place" style="margin:6px 0 0"></p>
+      <p id="meta" class="hint" style="margin:6px 0 0"></p>
+      <div class="progress"><span id="progress"></span></div>
+    </div>
+
+    <h3>Restock tasks <span class="jp">補充作業</span></h3>
+    <div id="tasks"></div>
+
+    <div id="notes-box" class="hidden">
+      <label for="notes">Visit notes <span class="jp">作業メモ</span></label>
+      <input id="notes" maxlength="500" placeholder="e.g. cleaned coin slot, machine OK">
+    </div>
+
+    <div class="sticky-actions" id="actions"></div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/visit.js"></script>
+</body>
+</html>

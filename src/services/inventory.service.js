@@ -233,33 +233,44 @@ exports.restock = async (body, user) => {
     slot_code: { type: 'string', required: true, maxLength: 5, label: 'Slot' },
     qty:       { type: 'int', required: true, min: 1, max: 100, label: 'Quantity' },
   });
-  items.forEach((i) => (i.slot_code = i.slot_code.toUpperCase()));
-  items.sort((a, b) => a.slot_code.localeCompare(b.slot_code)); // consistent lock order
 
-  await withTransaction(async (conn) => {
-    for (const item of items) {
-      const slot = await slotModel.findByCodeForUpdate(machine.id, item.slot_code, conn);
-      if (!slot) throw new AppError(404, `Slot ${item.slot_code} not found on ${machine.machine_code}`);
-      if (!slot.product_id) throw new AppError(409, `Slot ${slot.slot_code} has no product assigned`);
-      const space = slot.capacity - slot.current_qty;
-      if (item.qty > space) {
-        throw new AppError(409, `Slot ${slot.slot_code} only has room for ${space} more`);
-      }
-
-      const product = { id: slot.product_id, name: slot.product_name };
-      await moveStock(conn, {
-        product,
-        qty: item.qty,
-        from: { type: 'VEHICLE', id: vehicle.id },
-        to: { type: 'SLOT', id: slot.id },
-        reason: 'RESTOCK',
-        note: f.note,
-        userId: user.id,
-      });
-      await slotModel.increaseQty(slot.id, item.qty, conn);
-    }
-  });
+  await withTransaction((conn) =>
+    exports.restockInTransaction(conn, { vehicleId: vehicle.id, machine, items, note: f.note, userId: user.id })
+  );
   return slotModel.findByMachine(machine.id);
+};
+
+// Truck -> slots, using the caller's transaction. Used by the restock endpoint above and by
+// visit tasks (Phase 8), which must update the task in the SAME transaction as the stock.
+// items: [{ slot_code, qty, product_id? }] - product_id (optional) must match the slot's product.
+exports.restockInTransaction = async (conn, { vehicleId, machine, items, note, userId }) => {
+  const sorted = items
+    .map((i) => ({ ...i, slot_code: i.slot_code.toUpperCase() }))
+    .sort((a, b) => a.slot_code.localeCompare(b.slot_code)); // consistent lock order
+
+  for (const item of sorted) {
+    const slot = await slotModel.findByCodeForUpdate(machine.id, item.slot_code, conn);
+    if (!slot) throw new AppError(404, `Slot ${item.slot_code} not found on ${machine.machine_code}`);
+    if (!slot.product_id) throw new AppError(409, `Slot ${slot.slot_code} has no product assigned`);
+    if (item.product_id && item.product_id !== slot.product_id) {
+      throw new AppError(409, `Slot ${slot.slot_code} now holds a different product; skip this task`);
+    }
+    const space = slot.capacity - slot.current_qty;
+    if (item.qty > space) {
+      throw new AppError(409, `Slot ${slot.slot_code} only has room for ${space} more`);
+    }
+
+    await moveStock(conn, {
+      product: { id: slot.product_id, name: slot.product_name },
+      qty: item.qty,
+      from: { type: 'VEHICLE', id: vehicleId },
+      to: { type: 'SLOT', id: slot.id },
+      reason: 'RESTOCK',
+      note,
+      userId,
+    });
+    await slotModel.increaseQty(slot.id, item.qty, conn);
+  }
 };
 
 // Stock count correction (棚卸調整): set the real counted quantity.

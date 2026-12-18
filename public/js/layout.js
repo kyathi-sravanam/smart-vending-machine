@@ -1,7 +1,10 @@
 // Shared page frame: header + navigation. Each page calls layout.init('<key>').
 const layout = {
+  // `roles` limits an item to those roles; items without it are shown to everyone.
   NAV: [
+    { key: 'route',     href: '/pages/operator.html',  en: 'My Route',  ja: '本日の巡回', roles: ['OPERATOR'] },
     { key: 'home',      href: '/index.html',           en: 'Dashboard', ja: 'ダッシュボード' },
+    { key: 'visits',    href: '/pages/visits.html',    en: 'Visits',    ja: '巡回管理', roles: ['ADMIN'] },
     { key: 'analytics', href: '/pages/analytics.html', en: 'Analytics', ja: '売上分析' },
     { key: 'sales',     href: '/pages/sales.html',     en: 'Sales',     ja: '販売履歴' },
     { key: 'inventory', href: '/pages/inventory.html', en: 'Inventory', ja: '在庫' },
@@ -29,7 +32,7 @@ const layout = {
 
     const nav = document.createElement('nav');
     nav.className = 'mainnav';
-    for (const item of layout.NAV) {
+    for (const item of layout.NAV.filter((i) => !i.roles || i.roles.includes(user.role))) {
       const link = document.createElement('a');
       link.href = item.href;
       link.textContent = item.en;

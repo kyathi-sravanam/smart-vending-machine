@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Route - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/field.css">
+</head>
+<body>
+  <main class="container field">
+    <div class="page-header">
+      <h1>My Route <span class="jp">本日の巡回</span></h1>
+      <input type="date" id="date" style="width:auto;margin:0 0 16px">
+    </div>
+
+    <div class="stats" id="summary"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Loading list <span class="jp">積込リスト</span></h3>
+        <span id="truck" class="hint" style="margin:0"></span>
+      </div>
+      <p class="hint" style="margin:0 0 10px">What today's pending tasks need, compared with what is on your truck.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Product <span class="jp">商品</span></th>
+            <th class="num">Needed <span class="jp">必要数</span></th>
+            <th class="num">On truck <span class="jp">車載</span></th>
+            <th class="num">To load <span class="jp">積込数</span></th>
+          </tr></thead>
+          <tbody id="load-rows"></tbody>
+        </table>
+      </div>
+      <button id="load-btn" class="btn btn-block" style="margin-top:12px;min-height:48px">Load shortfall from warehouse <span class="jp" style="color:#dbe7f5">不足分を積込</span></button>
+    </div>
+
+    <h3>Visits <span class="jp">訪問先</span></h3>
+    <div id="visits"></div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/operator.js"></script>
+</body>
+</html>

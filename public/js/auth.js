@@ -23,6 +23,11 @@ const auth = {
     window.location.href = '/login.html';
   },
 
+  // Where each role starts after logging in.
+  homeFor(user) {
+    return user?.role === 'OPERATOR' ? '/pages/operator.html' : '/index.html';
+  },
+
   // Call at the top of every protected page. Redirects if not logged in / wrong role.
   requireAuth(roles) {
     const user = auth.getUser();
@@ -31,7 +36,7 @@ const auth = {
       return null;
     }
     if (roles && !roles.includes(user.role)) {
-      window.location.href = '/index.html';
+      window.location.href = auth.homeFor(user);
       return null;
     }
     return user;

@@ -11,6 +11,7 @@ router.use('/products', require('./product.routes'));
 router.use('/machines', require('./machine.routes'));
 router.use('/sales', require('./sale.routes'));
 router.use('/inventory', require('./inventory.routes'));
+router.use('/visits', require('./visit.routes'));
 
 // Read-only reporting endpoints for any logged-in user
 const { authenticate } = require('../middleware/auth');
