@@ -19,6 +19,7 @@ Built with plain **HTML/CSS/JavaScript**, **Node.js + Express**, and **MySQL**. 
 | **Dynamic pricing** | Up to 3 time-of-day price schedules per machine, such as a morning commuter discount or a late-night premium that crosses midnight. Overlapping schedules are rejected. A price preview shows the slot grid at any moment. Scheduled price changes (価格改定), e.g. "Cola ¥180 → ¥190 from April 1", are applied automatically by a background job. Each sale is charged schedule price > slot price > base price. |
 | **Field operations** | Visits with restock tasks generated automatically from stockout risk, and one-click auto-planning of a day's route. Each operator gets a loading list (積込リスト: needed vs. on truck) with one-tap loading, plus a phone-friendly visit screen (start → restock each slot → complete). Restocking a task updates the inventory and the ledger in the same transaction. |
 | **Stockout detection** | Lists sold-out and low slots, and predicts slots that will run out within N days from the last 7 days' sales rate. Shows days of stock cover per product. |
+| **Reports** | Sales (by day, product, machine, location or payment, with cost, gross profit and margin), inventory (stock by place, value at cost, and the period's movements), machine performance, and a monthly **location fee settlement** (設置先精算: fixed fee + % of sales, rounded down to the yen). Preview on screen or download as **CSV for Japanese Excel** (UTF-8 BOM, CRLF line endings, CSV-injection safe). |
 | **Products and locations** | Product master with price and cost. Locations with a fixed monthly fee and/or a percentage of sales. |
 | **Users and roles** | JWT login with **Admin** and **Operator** roles. Operators land on their route after login, see only their own visits, and can only move stock with the truck assigned to them. |
 
@@ -46,6 +47,7 @@ Browser (HTML/CSS/JS)  ──fetch() + JWT──►  Express REST API  ──mys
 - **One stock ledger.** Every stock change goes through a single `moveStock()` function that locks the rows, checks availability and writes a `stock_movements` row. Warehouse and truck quantities always reconcile with the ledger.
 - **Concurrency.** `SELECT … FOR UPDATE` row locks prevent overselling. In a test, 12 parallel purchases of the last 4 cans produced 4 successes and 8 refusals. Multi-item operations lock rows in a fixed order to avoid deadlocks.
 - **Business rules as pure functions.** Pricing (`src/utils/pricing.js`: windows that cross midnight, overlap detection) and forecasting (`src/utils/forecast.js`) have no database or clock access, and are covered by unit tests. Live sales, the slot screen and the sales simulator all share the same pricing function.
+- **One report definition, two formats.** Each report returns typed columns and rows. The page renders them generically, and the CSV exporter writes the same data, so the preview and the download can't disagree.
 - **Honest forecast accuracy.** The forecast is judged against a naive baseline on a 4-week rolling backtest. A single week proved too noisy to tell the methods apart. On the sample data, company-wide error is 4.4% vs 5.8% for the naive baseline.
 - **Japan time everywhere.** Database sessions run at `+09:00`, whatever timezone the server machine uses.
 - **Soft delete.** Products, locations and users are deactivated rather than deleted, so historical records stay valid.
@@ -108,6 +110,7 @@ All endpoints are under `/api` and need `Authorization: Bearer <token>`, except 
 | Visits | `GET /visits`, `GET /visits/load-list`, `GET /visits/:id`; `POST /visits`, `/visits/auto-plan`, `/visits/:id/cancel` *(admin)*; `POST /visits/:id/start`, `/visits/:id/complete`, `/visits/:id/tasks/:taskId/complete`, `/visits/:id/tasks/:taskId/skip` |
 | Pricing | `GET/POST /machines/:id/price-schedules`, `PATCH /machines/:id/price-schedules/:scheduleId`, `GET /price-schedules`; `GET/POST /price-changes`, `POST /price-changes/:id/cancel`, `POST /price-changes/apply-due` |
 | Reporting | `GET /dashboard`, `GET /analytics`, `GET /forecast` |
+| Reports *(admin)* | `GET /reports/sales?from&to&group_by`, `/reports/inventory`, `/reports/machines`, `/reports/settlement?month=YYYY-MM`; add `&format=csv` to download |
 
 ## Project structure
 
@@ -134,7 +137,7 @@ All endpoints are under `/api` and need `Authorization: Bearer <token>`, except 
 - [x] Operator field operations: visit schedules, restock tasks, loading list, mobile route view
 - [x] Dynamic pricing: up to 3 time-based price schedules per machine, scheduled price changes
 - [x] 7-day sales forecasting with backtested accuracy and reorder suggestions
-- [ ] Reports with CSV export and location fee settlement
+- [x] Reports with CSV export and location fee settlement
 - [ ] Automated tests and deployment
 
 ![Sales analytics](docs/screenshots/analytics.png)

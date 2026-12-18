@@ -21,4 +21,9 @@ router.get('/dashboard', authenticate, analyticsController.dashboard);
 router.get('/analytics', authenticate, analyticsController.analytics);
 router.get('/forecast', authenticate, analyticsController.forecast);
 
+// Reports contain financial data (costs, profit, fees): admins only
+const { authorize } = require('../middleware/auth');
+const reportController = require('../controllers/report.controller');
+router.get('/reports/:type', authenticate, authorize('ADMIN'), reportController.get);
+
 module.exports = router;

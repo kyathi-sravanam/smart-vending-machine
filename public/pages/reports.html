@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <style>
+    /* Long bilingual headers wrap, so every column (e.g. "Total payable") fits on screen. */
+    #head th { white-space: normal; vertical-align: bottom; min-width: 64px; }
+    tfoot td { font-weight: 700; background: #f9fafb; border-top: 2px solid var(--border); }
+    td.num, th.num { font-variant-numeric: tabular-nums; }
+    .report-notes { font-size: 0.85rem; color: var(--muted); padding: 10px 16px; margin: 0; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>Reports <span class="jp">レポート</span></h1>
+    </div>
+
+    <form id="options" class="card filters">
+      <label>Report <span class="jp">種類</span>
+        <select name="type" id="type">
+          <option value="sales">Sales report (売上)</option>
+          <option value="inventory">Inventory report (在庫)</option>
+          <option value="machines">Machine performance (自販機別実績)</option>
+          <option value="settlement">Location fee settlement (設置先精算)</option>
+        </select>
+      </label>
+      <label class="range-field">From <span class="jp">開始</span><input type="date" name="from"></label>
+      <label class="range-field">To <span class="jp">終了</span><input type="date" name="to"></label>
+      <label class="month-field hidden">Month <span class="jp">対象月</span><input type="month" name="month"></label>
+      <label class="group-field">Group by <span class="jp">集計単位</span>
+        <select name="group_by">
+          <option value="day">Day (日別)</option>
+          <option value="product">Product (商品別)</option>
+          <option value="machine">Machine (自販機別)</option>
+          <option value="location">Location (設置場所別)</option>
+          <option value="payment">Payment method (決済別)</option>
+        </select>
+      </label>
+      <button type="button" id="download" class="btn" style="align-self:flex-end">⬇ Download CSV <span class="jp" style="color:#dbe7f5">ダウンロード</span></button>
+    </form>
+
+    <div class="card table-wrap">
+      <div class="card-head" style="padding:16px 16px 0">
+        <h3 id="title" style="margin:0"></h3>
+        <span id="period" class="hint" style="margin:0"></span>
+      </div>
+      <table>
+        <thead><tr id="head"></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr id="foot"></tr></tfoot>
+      </table>
+      <div id="notes"></div>
+    </div>
+  </main>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/reports.js"></script>
+</body>
+</html>
