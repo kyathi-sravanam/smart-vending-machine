@@ -3,13 +3,19 @@ const jwt = require('jsonwebtoken');
 const userModel = require('../models/user.model');
 const AppError = require('../utils/AppError');
 
+// A real bcrypt hash of a random string, used so unknown emails take as long as known ones.
+const DUMMY_HASH = bcrypt.hashSync('timing-equaliser-not-a-real-password', 10);
+
 exports.login = async (email, password) => {
   if (!email || !password) {
     throw new AppError(400, 'Email and password are required');
   }
 
   const user = await userModel.findByEmail(String(email).trim().toLowerCase());
-  const valid = user && user.is_active && (await bcrypt.compare(String(password), user.password_hash));
+  // Always run bcrypt, even for unknown emails. Otherwise "no such user" answers much
+  // faster than "wrong password", and an attacker could measure which emails exist.
+  const passwordOk = await bcrypt.compare(String(password), user ? user.password_hash : DUMMY_HASH);
+  const valid = user && user.is_active && passwordOk;
 
   // Same message for "no such user" and "wrong password": don't reveal which emails exist.
   if (!valid) {

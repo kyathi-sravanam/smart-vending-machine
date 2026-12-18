@@ -1,7 +1,7 @@
 // Unit tests for CSV export. Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { toCsv, cell, BOM } = require('../src/utils/csv');
+const { toCsv, cell, BOM } = require('../../src/utils/csv');
 
 test('starts with a UTF-8 BOM and uses CRLF line endings', () => {
   const csv = toCsv([{ key: 'a', label: 'A' }], [{ a: 1 }]);

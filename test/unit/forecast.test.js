@@ -1,7 +1,7 @@
 // Unit tests for the 7-day forecast. Run: npm test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { forecastSeries, weeklyGrowth, wape, backtest, BASE_AGE_WEEKS } = require('../src/utils/forecast');
+const { forecastSeries, weeklyGrowth, wape, backtest, BASE_AGE_WEEKS } = require('../../src/utils/forecast');
 
 // Builds `days` consecutive days ending on `lastDate`, value from fn(dayIndex, weekday).
 function series(days, fn, lastDate = '2026-12-17') {

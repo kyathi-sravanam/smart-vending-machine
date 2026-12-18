@@ -11,7 +11,8 @@ exports.authenticate = async (req, res, next) => {
 
   let payload;
   try {
-    payload = jwt.verify(token, process.env.JWT_SECRET);
+    // Only accept the algorithm we sign with (blocks "algorithm confusion" tricks).
+    payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
   } catch {
     return next(new AppError(401, 'Invalid or expired token'));
   }

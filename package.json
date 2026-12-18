@@ -4,12 +4,17 @@
   "description": "Smart Vending Machine Operations & Customer Intelligence Platform",
   "main": "server.js",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "db:reset": "node database/init.js",
     "db:simulate": "node database/simulate-sales.js",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/unit/**/*.test.js\"",
+    "test:integration": "node --test --test-concurrency=1 \"test/integration/**/*.test.js\"",
+    "test:all": "npm test && npm run test:integration"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

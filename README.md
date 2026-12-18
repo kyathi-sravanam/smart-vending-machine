@@ -1,5 +1,7 @@
 # Smart Vending Machine Operations Platform
 
+[![CI](https://github.com/kyathi-sravanam/smart-vending-machine/actions/workflows/ci.yml/badge.svg)](https://github.com/kyathi-sravanam/smart-vending-machine/actions/workflows/ci.yml)
+
 **スマート自販機管理システム**: a management platform for a fleet of vending machines, modeled on how Japanese vending operators run their business. It covers sales analytics, slot layouts, warehouse-to-truck-to-machine inventory, and stockout prediction.
 
 Built with plain **HTML/CSS/JavaScript**, **Node.js + Express**, and **MySQL**. There is no frontend framework and no ORM, so the SQL, transactions and layering stay visible.
@@ -49,6 +51,15 @@ Browser (HTML/CSS/JS)  ──fetch() + JWT──►  Express REST API  ──mys
 - **Business rules as pure functions.** Pricing (`src/utils/pricing.js`: windows that cross midnight, overlap detection) and forecasting (`src/utils/forecast.js`) have no database or clock access, and are covered by unit tests. Live sales, the slot screen and the sales simulator all share the same pricing function.
 - **One report definition, two formats.** Each report returns typed columns and rows. The page renders them generically, and the CSV exporter writes the same data, so the preview and the download can't disagree.
 - **Honest forecast accuracy.** The forecast is judged against a naive baseline on a 4-week rolling backtest. A single week proved too noisy to tell the methods apart. On the sample data, company-wide error is 4.4% vs 5.8% for the naive baseline.
+- **Security basics.**
+  - Passwords are hashed with bcrypt.
+  - Tokens are JWTs, and only the expected signing algorithm is accepted.
+  - Roles are checked in middleware, and operators are additionally scoped to their own truck and visits in the services.
+  - Every SQL query uses placeholders. Identifiers that can't use placeholders come only from fixed lists in the code.
+  - A strict Content-Security-Policy allows only the app's own scripts, and user text is always rendered with `textContent`.
+  - After 5 failed logins, that email + IP is locked out for 15 minutes. Login takes the same time whether or not the email exists, so accounts can't be discovered.
+  - Request bodies are limited to 100 KB, and the server checks its configuration at start-up.
+- **Observability.** Each API request gets an ID and one log line (JSON in production). A 500 response returns only that ID, never internal details.
 - **Japan time everywhere.** Database sessions run at `+09:00`, whatever timezone the server machine uses.
 - **Soft delete.** Products, locations and users are deactivated rather than deleted, so historical records stay valid.
 - **Fair comparisons.** Period-to-date figures are compared with the same elapsed time in the previous period, and the trend chart lines up the same weekdays.
@@ -58,14 +69,14 @@ Browser (HTML/CSS/JS)  ──fetch() + JWT──►  Express REST API  ──mys
 | Layer | Technology |
 |---|---|
 | Frontend | HTML, CSS, vanilla JavaScript, Chart.js (bundled locally) |
-| Backend | Node.js 20+, Express 5 |
+| Backend | Node.js 22+, Express 5 |
 | Database | MySQL 8 (`mysql2` driver, no ORM) |
 | Auth | `bcryptjs` password hashing, `jsonwebtoken` |
-| Tools | VS Code, Git, Postman |
+| Tools | VS Code, Git, Postman, GitHub Actions (CI) |
 
 ## Getting started
 
-**Requirements:** Node.js 20 or later, and MySQL 8 running locally.
+**Requirements:** Node.js 22 or later, and MySQL 8 running locally.
 
 ```bash
 git clone https://github.com/kyathi-sravanam/smart-vending-machine.git
@@ -79,7 +90,19 @@ npm run dev               # http://localhost:3000
 
 `npm run db:reset` **deletes and rebuilds** the database. Use `npm run db:simulate` to regenerate only the sales history.
 
-Run the unit tests with `npm test`. They use Node's built-in test runner, so no extra packages are needed.
+## Testing
+
+| Command | What it runs |
+|---|---|
+| `npm test` | **Unit tests** (31): pricing rules, forecasting, CSV export and configuration checks. No database needed. |
+| `npm run test:integration` | **Integration tests** (10): the real app and MySQL over HTTP. Covers logins and roles, validation, sales and overselling under concurrency, ledger reconciliation, the visit workflow, price schedules, report totals and CSV, and login rate limiting. |
+| `npm run test:all` | Both |
+
+Integration tests rebuild a **separate `vending_test` database** (they refuse to run on a database whose name doesn't end in `_test`), so your development data is never touched. GitHub Actions runs both suites on every push against a MySQL 8 service.
+
+All tests use Node's built-in test runner, so no extra packages are needed.
+
+For production set-up (systemd, Nginx + HTTPS, a restricted database user, backups), see **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 ### Demo accounts
 
@@ -119,13 +142,15 @@ All endpoints are under `/api` and need `Authorization: Bearer <token>`, except 
 ├─ src/
 │  ├─ config/db.js         MySQL connection pool (Japan time)
 │  ├─ routes/              URL → controller
-│  ├─ middleware/          auth, error handling
+│  ├─ middleware/          auth, login limiter, security headers, request log, errors
 │  ├─ controllers/         HTTP in/out
 │  ├─ services/            business rules
 │  ├─ models/              SQL
 │  ├─ jobs/                background job (scheduled price changes)
 │  └─ utils/               validation, transactions, dates, pricing rules, errors
-├─ test/                   unit tests (node:test)
+├─ test/unit/              unit tests (node:test, no database)
+├─ test/integration/       API tests against a separate MySQL test database
+├─ .github/workflows/      CI: runs all tests on every push
 ├─ public/                 frontend (pages/, js/, css/, vendor/)
 ├─ database/               schema.sql, seed.sql, sales simulator, reset script
 └─ docs/screenshots/
@@ -138,6 +163,13 @@ All endpoints are under `/api` and need `Authorization: Bearer <token>`, except 
 - [x] Dynamic pricing: up to 3 time-based price schedules per machine, scheduled price changes
 - [x] 7-day sales forecasting with backtested accuracy and reorder suggestions
 - [x] Reports with CSV export and location fee settlement
-- [ ] Automated tests and deployment
+- [x] Hardening: integration tests, CI, security headers, login rate limiting, request logging, deployment guide
+
+Possible next steps:
+- database migrations instead of a reset script
+- per-machine API keys for sales telemetry
+- storing the cost price on each sale
+- holiday-aware (祝日) forecasting
+- a Docker image
 
 ![Sales analytics](docs/screenshots/analytics.png)

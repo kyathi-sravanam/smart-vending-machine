@@ -2,7 +2,7 @@
 // Uses Node's built-in test runner (node:test) - no extra packages needed.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { inWindow, resolvePrice, schedulesOverlap } = require('../src/utils/pricing');
+const { inWindow, resolvePrice, schedulesOverlap } = require('../../src/utils/pricing');
 
 const morning = {
   id: 1, name: 'Morning', is_active: 1, start_time: '06:00:00', end_time: '09:00:00',

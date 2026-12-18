@@ -24,8 +24,10 @@ module.exports = (err, req, res, next) => {
   const mapped = fromMysqlError(err);
   const status = mapped ? mapped.status : err.status || 500;
   // 4xx = client mistakes (expected); only log full details for real server failures.
-  if (status >= 500) console.error(err);
-  res.status(status).json({
-    error: mapped ? mapped.message : status === 500 ? 'Internal Server Error' : err.message,
-  });
+  if (status >= 500) {
+    console.error(`[${req.id}] ${req.method} ${req.originalUrl}`, err);
+    // Never send internal details to the browser - only an ID to find the log entry.
+    return res.status(status).json({ error: 'Internal Server Error', request_id: req.id });
+  }
+  res.status(status).json({ error: mapped ? mapped.message : err.message });
 };
