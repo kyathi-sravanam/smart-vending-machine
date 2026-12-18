@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inventory - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+  <main class="container">
+    <div class="page-header">
+      <h1>Inventory <span class="jp">在庫管理</span></h1>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab" data-tab="stockouts">Stockout Alerts <span class="jp">欠品アラート</span></button>
+      <button class="tab" data-tab="overview">Overview <span class="jp">在庫一覧</span></button>
+      <button class="tab" data-tab="warehouse">Warehouse <span class="jp">倉庫</span></button>
+      <button class="tab" data-tab="vehicles">Vehicles <span class="jp">車両</span></button>
+      <button class="tab" data-tab="movements">Movements <span class="jp">入出庫履歴</span></button>
+    </div>
+
+    <!-- Stockout alerts -->
+    <section data-section="stockouts" class="hidden">
+      <div class="toolbar">
+        <label for="within-days" style="margin:0">Show slots running out within <span class="jp">欠品予測</span></label>
+        <select id="within-days">
+          <option value="1">1 day</option>
+          <option value="2" selected>2 days</option>
+          <option value="3">3 days</option>
+          <option value="7">7 days</option>
+        </select>
+      </div>
+      <div class="stats" id="stockout-stats"></div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr>
+            <th>Status <span class="jp">状態</span></th>
+            <th>Machine <span class="jp">自販機</span></th>
+            <th>Location <span class="jp">設置場所</span></th>
+            <th>Slot <span class="jp">スロット</span></th>
+            <th>Product <span class="jp">商品</span></th>
+            <th class="num">Stock <span class="jp">在庫</span></th>
+            <th class="num">Sales/day <span class="jp">日販</span></th>
+            <th class="num">Days left <span class="jp">残日数</span></th>
+            <th class="num">Refill <span class="jp">補充数</span></th>
+            <th></th>
+          </tr></thead>
+          <tbody id="stockout-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Overview -->
+    <section data-section="overview" class="hidden">
+      <p class="hint" style="margin:0 0 12px">Days of cover = warehouse + truck stock ÷ average daily sales (last 7 days). 在庫日数</p>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr>
+            <th>SKU</th>
+            <th>Product <span class="jp">商品</span></th>
+            <th class="num">Warehouse <span class="jp">倉庫</span></th>
+            <th class="num">Trucks <span class="jp">車両</span></th>
+            <th class="num">Machines <span class="jp">自販機</span></th>
+            <th class="num">Total <span class="jp">合計</span></th>
+            <th class="num">Sold 7 days <span class="jp">7日販売</span></th>
+            <th class="num">Days of cover <span class="jp">在庫日数</span></th>
+          </tr></thead>
+          <tbody id="overview-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Warehouse -->
+    <section data-section="warehouse" class="hidden">
+      <div class="toolbar">
+        <select id="warehouse-select"></select>
+        <button class="btn btn-small admin-only" id="purchase-btn">+ Receive stock 入荷</button>
+        <button class="btn btn-small btn-secondary" id="load-btn-wh">Load truck 積込</button>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr>
+            <th>SKU</th><th>Product <span class="jp">商品</span></th><th>Category <span class="jp">カテゴリ</span></th>
+            <th class="num">Quantity <span class="jp">数量</span></th><th class="admin-only"></th>
+          </tr></thead>
+          <tbody id="warehouse-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Vehicles -->
+    <section data-section="vehicles" class="hidden">
+      <div class="toolbar">
+        <select id="vehicle-select"></select>
+        <span id="vehicle-info" class="hint" style="margin:0"></span>
+        <button class="btn btn-small" id="load-btn">Load from warehouse 積込</button>
+        <button class="btn btn-small btn-secondary" id="return-btn">Return to warehouse 返却</button>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr>
+            <th>SKU</th><th>Product <span class="jp">商品</span></th><th>Category <span class="jp">カテゴリ</span></th>
+            <th class="num">Quantity <span class="jp">数量</span></th><th class="admin-only"></th>
+          </tr></thead>
+          <tbody id="vehicle-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Movements (ledger) -->
+    <section data-section="movements" class="hidden">
+      <form class="card filters" id="movement-filters">
+        <select name="reason">
+          <option value="">All reasons (全区分)</option>
+          <option value="PURCHASE">Purchase 入荷</option>
+          <option value="TRANSFER">Transfer 移動</option>
+          <option value="RESTOCK">Restock 補充</option>
+          <option value="ADJUSTMENT">Adjustment 調整</option>
+          <option value="DISPOSAL">Disposal 廃棄</option>
+        </select>
+        <select name="location_type">
+          <option value="">All locations (全場所)</option>
+          <option value="WAREHOUSE">Warehouse 倉庫</option>
+          <option value="VEHICLE">Vehicle 車両</option>
+          <option value="SLOT">Machine slot 自販機</option>
+        </select>
+        <select name="product_id" id="movement-product"></select>
+      </form>
+      <div class="card table-wrap">
+        <table>
+          <thead><tr>
+            <th>Date / Time <span class="jp">日時</span></th>
+            <th>Reason <span class="jp">区分</span></th>
+            <th>Product <span class="jp">商品</span></th>
+            <th class="num">Qty <span class="jp">数量</span></th>
+            <th>From <span class="jp">移動元</span></th>
+            <th>To <span class="jp">移動先</span></th>
+            <th>By <span class="jp">担当</span></th>
+            <th>Note <span class="jp">備考</span></th>
+          </tr></thead>
+          <tbody id="movement-rows"></tbody>
+        </table>
+        <div class="pager">
+          <button type="button" class="btn btn-small btn-secondary" id="mv-prev">← Prev</button>
+          <span id="mv-page"></span>
+          <button type="button" class="btn btn-small btn-secondary" id="mv-next">Next →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Restock a slot from a truck -->
+  <dialog id="restock-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <p id="restock-info" style="margin-top:0"></p>
+      <label>Truck <span class="jp">車両</span> *</label>
+      <select name="vehicle_id" id="restock-vehicle" required></select>
+      <p class="hint" id="restock-truck-stock"></p>
+      <label>Quantity <span class="jp">補充数</span> *</label>
+      <input name="qty" type="number" min="1" max="100" required>
+      <label>Note <span class="jp">備考</span></label>
+      <input name="note" maxlength="255">
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Restock <span class="jp" style="color:#dbe7f5">補充</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Supplier delivery -->
+  <dialog id="purchase-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <label>Warehouse <span class="jp">倉庫</span> *</label>
+      <select name="warehouse_id" class="warehouse-options" required></select>
+      <label>Product <span class="jp">商品</span> *</label>
+      <select name="product_id" class="product-options" required></select>
+      <label>Quantity <span class="jp">数量</span> *</label>
+      <input name="qty" type="number" min="1" required>
+      <label>Note (e.g. PO number) <span class="jp">備考・発注番号</span></label>
+      <input name="note" maxlength="255">
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Receive <span class="jp" style="color:#dbe7f5">入荷</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Warehouse <-> truck -->
+  <dialog id="transfer-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <label>Direction <span class="jp">方向</span> *</label>
+      <select name="direction">
+        <option value="LOAD">Load truck: warehouse → truck (積込)</option>
+        <option value="RETURN">Return: truck → warehouse (返却)</option>
+      </select>
+      <div class="form-grid">
+        <div>
+          <label>Warehouse <span class="jp">倉庫</span> *</label>
+          <select name="warehouse_id" class="warehouse-options" required></select>
+        </div>
+        <div>
+          <label>Truck <span class="jp">車両</span> *</label>
+          <select name="vehicle_id" id="transfer-vehicle" required></select>
+        </div>
+      </div>
+      <label>Product <span class="jp">商品</span> *</label>
+      <select name="product_id" class="product-options" required></select>
+      <label>Quantity <span class="jp">数量</span> *</label>
+      <input name="qty" type="number" min="1" required>
+      <label>Note <span class="jp">備考</span></label>
+      <input name="note" maxlength="255">
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Close</button>
+        <button type="submit" class="btn">Transfer <span class="jp" style="color:#dbe7f5">移動</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Stock count correction -->
+  <dialog id="adjust-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <input type="hidden" name="location_type">
+      <input type="hidden" name="location_id">
+      <input type="hidden" name="product_id">
+      <p id="adjust-info" style="margin-top:0"></p>
+      <label>Counted quantity <span class="jp">実在庫数</span> *</label>
+      <input name="counted_qty" type="number" min="0" required>
+      <label>Reason <span class="jp">区分</span></label>
+      <select name="reason">
+        <option value="ADJUSTMENT">Count correction (棚卸調整)</option>
+        <option value="DISPOSAL">Disposal: damaged / expired (廃棄)</option>
+      </select>
+      <label>Note <span class="jp">備考</span> *</label>
+      <input name="note" maxlength="255" required>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Save <span class="jp" style="color:#dbe7f5">保存</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/inventory.js"></script>
+</body>
+</html>

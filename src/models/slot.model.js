@@ -47,6 +47,10 @@ exports.decreaseQty = async (id, quantity, conn = pool) => {
   await conn.query('UPDATE machine_slots SET current_qty = current_qty - ? WHERE id = ?', [quantity, id]);
 };
 
+exports.increaseQty = async (id, quantity, conn = pool) => {
+  await conn.query('UPDATE machine_slots SET current_qty = current_qty + ? WHERE id = ?', [quantity, id]);
+};
+
 exports.update = async (id, fields, conn = pool) => {
   await conn.query('UPDATE machine_slots SET ? WHERE id = ?', [fields, id]);
 };

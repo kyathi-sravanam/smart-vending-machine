@@ -23,26 +23,8 @@ async function loadFilterOptions() {
     machines.filter((m) => m.status === 'ACTIVE').map((m) => ({ value: m.id, label: `${m.machine_code} — ${m.location_name}` })));
 }
 
-function stat(label, value, sub) {
-  const box = document.createElement('div');
-  box.className = 'stat';
-  const l = document.createElement('div');
-  l.className = 'stat-label';
-  l.textContent = label;
-  const v = document.createElement('div');
-  v.className = 'stat-value';
-  v.textContent = value;
-  box.append(l, v);
-  if (sub) {
-    const s = document.createElement('div');
-    s.className = 'stat-sub';
-    s.textContent = sub;
-    box.append(s);
-  }
-  return box;
-}
-
 function renderStats(summary) {
+  const { stat } = ui;
   const avg = summary.transactions ? Math.round(summary.revenue / summary.transactions) : 0;
   const topPayment = summary.by_payment[0];
   const share = topPayment && summary.revenue ? Math.round((topPayment.revenue / summary.revenue) * 100) : 0;

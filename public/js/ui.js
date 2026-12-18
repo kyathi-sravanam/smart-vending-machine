@@ -14,7 +14,7 @@ const ui = {
     return jst.toISOString().slice(0, 10);
   },
 
-  // columns: [{ render: (row) => text or DOM node }]
+  // columns: [{ render: (row) => text or DOM node, num: true to right-align }]
   renderTable(tbody, rows, columns, emptyText = 'No records found (データなし)') {
     tbody.replaceChildren();
     if (rows.length === 0) {
@@ -28,11 +28,32 @@ const ui = {
       const tr = tbody.insertRow();
       for (const column of columns) {
         const cell = tr.insertCell();
+        if (column.num) cell.className = 'num';
         const content = column.render(row);
         if (content instanceof Node) cell.append(content);
         else cell.textContent = content ?? '';
       }
     }
+  },
+
+  // A summary card: label, big value, optional small note underneath.
+  stat(label, value, sub) {
+    const box = document.createElement('div');
+    box.className = 'stat';
+    const l = document.createElement('div');
+    l.className = 'stat-label';
+    l.textContent = label;
+    const v = document.createElement('div');
+    v.className = 'stat-value';
+    v.textContent = value;
+    box.append(l, v);
+    if (sub) {
+      const s = document.createElement('div');
+      s.className = 'stat-sub';
+      s.textContent = sub;
+      box.append(s);
+    }
+    return box;
   },
 
   button(text, onClick, className = 'btn btn-small') {
