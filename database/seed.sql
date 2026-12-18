@@ -1,8 +1,16 @@
 -- =====================================================================
--- Sample master data (Tokyo area). Users are added in Phase 2 (auth),
--- sales history in Phase 5 (simulator).
+-- Sample master data (Tokyo area). Sales history comes in Phase 5 (simulator).
 -- =====================================================================
 USE vending_db;
+
+-- Demo logins (bcrypt hashes, never store plain passwords):
+--   admin@vending.local    / Admin@123
+--   yamada@vending.local   / Operator@123
+--   kobayashi@vending.local / Operator@123
+INSERT INTO users (name, email, password_hash, role, phone) VALUES
+  ('System Admin',   'admin@vending.local',     '$2b$10$4zia6f.bmz61/.mY8Ud/mOjvajdhv8zpSmExwPyenxsQFbVeC6xbW', 'ADMIN',    '03-0000-0000'),
+  ('Yamada Taro',    'yamada@vending.local',    '$2b$10$BQByeNmAJt8u98e7eFkIUeG4/gzmLn1U73NcQyJaIumYbJtBhTbLu', 'OPERATOR', '090-1111-2222'),
+  ('Kobayashi Hana', 'kobayashi@vending.local', '$2b$10$BQByeNmAJt8u98e7eFkIUeG4/gzmLn1U73NcQyJaIumYbJtBhTbLu', 'OPERATOR', '090-3333-4444');
 
 INSERT INTO locations (name, location_type, address, prefecture, latitude, longitude, fee_fixed_monthly, fee_percent, contact_name, contact_phone) VALUES
   ('Shinagawa Station East Exit', 'STATION',  '3-26-27 Konan, Minato-ku',       'Tokyo', 35.628471, 139.738760, 30000, 10.00, 'Tanaka Hiroshi', '03-1234-5678'),
@@ -67,9 +75,9 @@ INSERT INTO price_schedule_items (schedule_id, product_id, price) VALUES
 INSERT INTO warehouses (name, address) VALUES
   ('Tokyo Central Warehouse', '2-5-10 Shinkiba, Koto-ku, Tokyo');
 
-INSERT INTO vehicles (plate_no, name, home_warehouse_id) VALUES
-  ('品川 400 あ 12-34', 'Route Truck 1', 1),
-  ('品川 400 あ 56-78', 'Route Truck 2', 1);
+INSERT INTO vehicles (plate_no, name, home_warehouse_id, assigned_operator_id) VALUES
+  ('品川 400 あ 12-34', 'Route Truck 1', 1, 2),
+  ('品川 400 あ 56-78', 'Route Truck 2', 1, 3);
 
 INSERT INTO warehouse_stock (warehouse_id, product_id, qty)
 SELECT 1, id, 240 + (id * 37) % 200 FROM products;

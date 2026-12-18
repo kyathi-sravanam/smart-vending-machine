@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <style>
+    .login-box { max-width: 380px; margin: 10vh auto; padding: 0 16px; }
+    .login-box h1 { font-size: 1.4rem; text-align: center; margin-bottom: 20px; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <h1>Smart Vending Platform<br><span class="jp">スマート自販機管理システム</span></h1>
+
+    <form id="login-form" class="card">
+      <div id="error" class="alert alert-error hidden"></div>
+
+      <label for="email">Email <span class="jp">メールアドレス</span></label>
+      <input id="email" type="email" autocomplete="username" required>
+
+      <label for="password">Password <span class="jp">パスワード</span></label>
+      <input id="password" type="password" autocomplete="current-password" required>
+
+      <button id="submit" class="btn btn-block" type="submit">Log in <span class="jp" style="color:#dbe7f5">ログイン</span></button>
+
+      <p class="hint">Demo: admin@vending.local / Admin@123</p>
+    </form>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/pages/login.js"></script>
+</body>
+</html>
