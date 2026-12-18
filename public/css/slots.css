@@ -1,0 +1,67 @@
+/* Visual slot grid that mimics the front of a vending machine. */
+:root {
+  --ok: #16a34a;
+  --low: #d97706;
+  --sold-out: #dc2626;
+  --unassigned: #9ca3af;
+  --hot: #dc2626;
+  --cold: #2563eb;
+}
+
+.machine-info { display: flex; flex-wrap: wrap; gap: 24px; }
+.machine-info div { min-width: 120px; }
+.machine-info .label { display: block; font-size: 0.8rem; color: var(--muted); }
+.machine-info .value { font-size: 1.1rem; font-weight: 600; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 14px; font-size: 0.88rem; align-items: center; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+.dot-ok { background: var(--ok); }
+.dot-low { background: var(--low); }
+.dot-sold_out { background: var(--sold-out); }
+.dot-unassigned { background: var(--unassigned); }
+
+.slot-grid-wrap { overflow-x: auto; }
+/* The number of columns is set from JS: style="--cols: 5" */
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), minmax(120px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  background: #1f2937;   /* dark machine body */
+  border-radius: var(--radius);
+  min-width: min-content;
+}
+
+.slot {
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 8px 10px;
+  border-top: 5px solid var(--unassigned);
+  display: flex; flex-direction: column; gap: 3px;
+  min-height: 118px;
+  font-size: 0.85rem;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  border-left: none; border-right: none; border-bottom: none;
+}
+.slot.clickable { cursor: pointer; }
+.slot.clickable:hover { outline: 3px solid #93c5fd; }
+.slot-ok { border-top-color: var(--ok); }
+.slot-low { border-top-color: var(--low); }
+.slot-sold_out { border-top-color: var(--sold-out); }
+.slot-unassigned { background: #f3f4f6; color: var(--muted); }
+
+.slot-head { display: flex; justify-content: space-between; align-items: center; }
+.slot-code { font-weight: 700; }
+.temp { font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; color: #fff; }
+.temp-HOT { background: var(--hot); }
+.temp-COLD { background: var(--cold); }
+.slot-name { font-weight: 600; line-height: 1.25; flex: 1; }
+.slot-price { font-weight: 700; }
+.slot-price .override { color: var(--low); font-size: 0.75rem; margin-left: 4px; }
+
+.qty-bar { height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; }
+.qty-bar span { display: block; height: 100%; background: var(--ok); }
+.slot-low .qty-bar span { background: var(--low); }
+.slot-qty { font-size: 0.78rem; color: var(--muted); }

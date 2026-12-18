@@ -20,3 +20,8 @@ exports.create = async (req, res) => {
 exports.update = async (req, res) => {
   res.json(await machineService.update(parseId(req.params.id), req.body || {}));
 };
+
+// PUT /api/machines/:id/layout  { slot_rows, slot_cols }
+exports.changeLayout = async (req, res) => {
+  res.json(await machineService.changeLayout(parseId(req.params.id), req.body || {}));
+};

@@ -49,6 +49,6 @@ exports.create = async (fields, conn = pool) => {
   return result.insertId;
 };
 
-exports.update = async (id, fields) => {
-  await pool.query('UPDATE machines SET ? WHERE id = ?', [fields, id]);
+exports.update = async (id, fields, conn = pool) => {
+  await conn.query('UPDATE machines SET ? WHERE id = ?', [fields, id]);
 };

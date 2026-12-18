@@ -25,6 +25,7 @@ const api = {
 
   get: (url) => api.request('GET', url),
   post: (url, body) => api.request('POST', url, body),
+  put: (url, body) => api.request('PUT', url, body),
   patch: (url, body) => api.request('PATCH', url, body),
   delete: (url) => api.request('DELETE', url),
 };

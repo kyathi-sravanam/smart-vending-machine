@@ -39,7 +39,7 @@ async function load() {
   const machines = await api.get(`/machines?${params}`);
 
   const columns = [
-    { render: (m) => m.machine_code },
+    { render: (m) => detailLink(m) },
     { render: (m) => m.model },
     { render: (m) => m.location_name || '— Not installed (未設置)' },
     { render: (m) => `${m.slot_rows} × ${m.slot_cols}` },
@@ -54,17 +54,27 @@ async function load() {
   for (const row of tbody.rows) [4, 5, 6].forEach((i) => row.cells[i]?.classList.add('num'));
 }
 
+function detailLink(machine) {
+  const link = document.createElement('a');
+  link.href = `/pages/machine-detail.html?id=${machine.id}`;
+  link.textContent = machine.machine_code;
+  return link;
+}
+
 // The slot layout can only be chosen when creating a machine.
 function setLayoutEditable(editable) {
   rowsInput.disabled = !editable;
   colsInput.disabled = !editable;
   document.getElementById('layout-note').textContent = editable
     ? 'Empty slots are created automatically. (スロットは自動作成されます)'
-    : 'Slot layout is edited on the slot screen. (配置はスロット画面で変更)';
+    : 'Change the layout on the Slots screen. (配置は「Slots」画面で変更)';
 }
 
 function rowActions(machine) {
   return ui.actions(
+    ui.button('Slots 配置', () => {
+      window.location.href = `/pages/machine-detail.html?id=${machine.id}`;
+    }, 'btn btn-small btn-secondary'),
     ui.button('Edit 編集', () => {
       editingId = machine.id;
       setLayoutEditable(false);

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machine Slots - Smart Vending Platform</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/slots.css">
+</head>
+<body>
+  <main class="container">
+    <p><a href="/pages/machines.html">← Back to machines (一覧へ戻る)</a></p>
+
+    <div class="page-header">
+      <h1 id="title">Machine <span class="jp">自販機</span></h1>
+      <button id="layout-btn" class="btn btn-secondary admin-only">Change Layout <span class="jp">配置変更</span></button>
+    </div>
+
+    <div class="card machine-info" id="info"></div>
+
+    <div class="card">
+      <div class="legend">
+        <span><i class="dot dot-ok"></i>OK <span class="jp">十分</span></span>
+        <span><i class="dot dot-low"></i>Low <span class="jp">在庫少</span></span>
+        <span><i class="dot dot-sold_out"></i>Sold out <span class="jp">売切</span></span>
+        <span><i class="dot dot-unassigned"></i>Unassigned <span class="jp">未割当</span></span>
+        <span class="admin-only jp">Click a slot to edit (スロットをクリックして編集)</span>
+      </div>
+      <div class="slot-grid-wrap">
+        <div id="grid" class="slot-grid"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Edit one slot -->
+  <dialog id="slot-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <p id="slot-stock" class="jp" style="margin-top:0"></p>
+      <div class="form-grid">
+        <div class="span-2">
+          <label>Product <span class="jp">商品</span></label>
+          <select name="product_id" id="product-select"></select>
+        </div>
+        <div>
+          <label>Temperature <span class="jp">温度</span> *</label>
+          <select name="temp_mode">
+            <option value="COLD">Cold (つめた〜い)</option>
+            <option value="HOT">Hot (あったか〜い)</option>
+          </select>
+        </div>
+        <div>
+          <label>Price override (¥) <span class="jp">個別価格</span></label>
+          <input name="price" type="number" min="0" step="1" id="price-input">
+        </div>
+        <div>
+          <label>Capacity <span class="jp">最大収容数</span> *</label>
+          <input name="capacity" type="number" required min="1" max="100" step="1">
+        </div>
+        <div>
+          <label>Restock level <span class="jp">補充基準</span> *</label>
+          <input name="par_level" type="number" required min="0" max="100" step="1">
+        </div>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Save <span class="jp" style="color:#dbe7f5">保存</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Resize the grid -->
+  <dialog id="layout-dialog">
+    <form>
+      <h2 class="dialog-title"></h2>
+      <div class="alert alert-error form-error hidden"></div>
+      <div class="form-grid">
+        <div>
+          <label>Rows <span class="jp">段数</span> *</label>
+          <input name="slot_rows" type="number" required min="1" max="10">
+        </div>
+        <div>
+          <label>Columns <span class="jp">列数</span> *</label>
+          <input name="slot_cols" type="number" required min="1" max="12">
+        </div>
+        <p class="span-2 jp" style="margin:0 0 12px">Slots being removed must be empty and unassigned. (削除するスロットは空である必要があります)</p>
+      </div>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Save <span class="jp" style="color:#dbe7f5">保存</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/pages/machine-detail.js"></script>
+</body>
+</html>

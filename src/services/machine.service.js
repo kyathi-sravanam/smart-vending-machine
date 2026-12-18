@@ -16,11 +16,12 @@ const UPDATE_SCHEMA = {
   installed_at: { type: 'date', label: 'Installed date' },
 };
 
-const CREATE_SCHEMA = {
-  ...UPDATE_SCHEMA,
+const LAYOUT_SCHEMA = {
   slot_rows: { type: 'int', required: true, min: 1, max: 10, label: 'Rows' },
   slot_cols: { type: 'int', required: true, min: 1, max: 12, label: 'Columns' },
 };
+
+const CREATE_SCHEMA = { ...UPDATE_SCHEMA, ...LAYOUT_SCHEMA };
 
 async function getOrThrow(id) {
   const machine = await machineModel.findById(id);
@@ -71,5 +72,34 @@ exports.update = async (id, body) => {
   }
 
   await machineModel.update(id, fields);
+  return getOrThrow(id);
+};
+
+// Resize the slot grid. Slots outside the new size are deleted (only if empty);
+// new positions get empty slots.
+exports.changeLayout = async (id, body) => {
+  await getOrThrow(id);
+  const { slot_rows: rows, slot_cols: cols } = validate(body, LAYOUT_SCHEMA);
+  const slots = await slotModel.findByMachine(id);
+
+  const outside = slots.filter((s) => s.row_no > rows || s.col_no > cols);
+  const inUse = outside.filter((s) => s.product_id || s.current_qty > 0);
+  if (inUse.length) {
+    throw new AppError(400, `Remove the products from these slots first: ${inUse.map((s) => s.slot_code).join(', ')}`);
+  }
+
+  const existing = new Set(slots.map((s) => `${s.row_no}-${s.col_no}`));
+  const newPositions = [];
+  for (let row = 1; row <= rows; row++) {
+    for (let col = 1; col <= cols; col++) {
+      if (!existing.has(`${row}-${col}`)) newPositions.push({ row, col });
+    }
+  }
+
+  await withTransaction(async (conn) => {
+    await slotModel.deleteByIds(outside.map((s) => s.id), conn);
+    await slotModel.createSlots(id, newPositions, conn);
+    await machineModel.update(id, { slot_rows: rows, slot_cols: cols }, conn);
+  });
   return getOrThrow(id);
 };
