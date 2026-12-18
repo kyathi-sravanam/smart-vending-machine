@@ -1,0 +1,129 @@
+# Smart Vending Machine Operations Platform
+
+**スマート自販機管理システム**: a management platform for a fleet of vending machines, modeled on how Japanese vending operators run their business. It covers sales analytics, slot layouts, warehouse-to-truck-to-machine inventory, and stockout prediction.
+
+Built with plain **HTML/CSS/JavaScript**, **Node.js + Express**, and **MySQL**. There is no frontend framework and no ORM, so the SQL, transactions and layering stay visible.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+## Features
+
+| Module | What it does |
+|---|---|
+| **Dashboard** | Today, week and month revenue compared with the same point in the previous period (e.g. today vs. the same weekday last week, 前週同曜日比). Also shows a 30-day trend, top products, revenue by location, stockout alerts and per-machine performance. |
+| **Sales analytics** | Filter by period, location, machine and product. Shows the daily trend, sales by hour of day and weekday, product share and gross profit (粗利), and machine and location breakdowns. |
+| **Sales** | Records each vend with row locking, so two buyers can't both get the last can. Paginated history with filters and a payment-method mix (IC card, cash, QR, credit). |
+| **Machines and slots** | Visual slot grid for each machine. Assign products per slot with HOT/COLD compatibility checks, capacity, restock level and per-slot price overrides. Resize the layout. |
+| **Inventory** | Warehouse, truck and machine stock. Receive supplier deliveries (入荷), load and return trucks (積込/返却), restock machines (補充), and correct stock counts (棚卸). Every change is written to an audit ledger. |
+| **Stockout detection** | Lists sold-out and low slots, and predicts slots that will run out within N days from the last 7 days' sales rate. Shows days of stock cover per product. |
+| **Products and locations** | Product master with price and cost. Locations with a fixed monthly fee and/or a percentage of sales. |
+| **Users and roles** | JWT login with **Admin** and **Operator** roles. Operators can only move stock with the truck assigned to them. |
+
+The interface is in English with Japanese labels, and all dates and times use Japan Standard Time.
+
+| Slot layout | Stockout alerts |
+|---|---|
+| ![Slot layout](docs/screenshots/slot-layout.png) | ![Stockout alerts](docs/screenshots/stockout-alerts.png) |
+
+## Architecture
+
+```
+Browser (HTML/CSS/JS)  ──fetch() + JWT──►  Express REST API  ──mysql2 pool──►  MySQL 8
+                                           routes → middleware (auth, validation)
+                                                  → controllers → services → models
+```
+
+- **Routes** map URLs to controllers. **Middleware** handles authentication (401), role checks (403) and turning errors into JSON.
+- **Controllers** read the request and send the response. **Services** hold the business rules. **Models** contain only SQL.
+- **Transactions** wrap multi-step changes such as creating a machine with its slots, recording a sale, or moving stock.
+
+### Design decisions
+
+- **Snapshots on sales.** Each sale stores its `unit_price` and `location_id` at the time of sale, so later price changes or machine moves never rewrite history.
+- **One stock ledger.** Every stock change goes through a single `moveStock()` function that locks the rows, checks availability and writes a `stock_movements` row. Warehouse and truck quantities always reconcile with the ledger.
+- **Concurrency.** `SELECT … FOR UPDATE` row locks prevent overselling. In a test, 12 parallel purchases of the last 4 cans produced 4 successes and 8 refusals. Multi-item operations lock rows in a fixed order to avoid deadlocks.
+- **Japan time everywhere.** Database sessions run at `+09:00`, whatever timezone the server machine uses.
+- **Soft delete.** Products, locations and users are deactivated rather than deleted, so historical records stay valid.
+- **Fair comparisons.** Period-to-date figures are compared with the same elapsed time in the previous period, and the trend chart lines up the same weekdays.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML, CSS, vanilla JavaScript, Chart.js (bundled locally) |
+| Backend | Node.js 20+, Express 5 |
+| Database | MySQL 8 (`mysql2` driver, no ORM) |
+| Auth | `bcryptjs` password hashing, `jsonwebtoken` |
+| Tools | VS Code, Git, Postman |
+
+## Getting started
+
+**Requirements:** Node.js 20 or later, and MySQL 8 running locally.
+
+```bash
+git clone https://github.com/kyathi-sravanam/smart-vending-machine.git
+cd smart-vending-machine
+npm install
+
+cp .env.example .env      # then set DB_PASSWORD and a long random JWT_SECRET
+npm run db:reset          # creates the schema, sample data and 90 days of sales
+npm run dev               # http://localhost:3000
+```
+
+`npm run db:reset` **deletes and rebuilds** the database. Use `npm run db:simulate` to regenerate only the sales history.
+
+### Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@vending.local` | `Admin@123` |
+| Operator | `yamada@vending.local` | `Operator@123` |
+| Operator | `kobayashi@vending.local` | `Operator@123` |
+
+### Sample data
+
+The seed data has 5 Tokyo locations (a station, an office, a university, a hospital and a park), 7 machines and 12 drinks. A seeded simulator generates about 32,000 sales over 90 days with realistic patterns: commuter rush hours at the station, quiet office weekends, busier park weekends, morning coffee and gradual growth.
+
+## API overview
+
+All endpoints are under `/api` and need `Authorization: Bearer <token>`, except login and health. `GET` endpoints are open to any logged-in user. Endpoints marked *admin* need the Admin role.
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /auth/login`, `GET /auth/me` |
+| Users | `GET/POST /users`, `GET/PATCH /users/:id` *(admin)* |
+| Locations | `GET/POST /locations`, `GET/PATCH /locations/:id` |
+| Products | `GET/POST /products`, `GET/PATCH /products/:id` |
+| Machines | `GET/POST /machines`, `GET/PATCH /machines/:id`, `PUT /machines/:id/layout` |
+| Slots | `GET /machines/:id/slots`, `PATCH /machines/:id/slots/:slotId` |
+| Sales | `GET /sales` (filters + pagination), `POST /sales` |
+| Inventory | `GET /inventory/overview`, `/stockouts`, `/warehouses`, `/vehicles`, `/movements`; `POST /inventory/purchase`, `/transfer`, `/restock`, `/adjust` |
+| Reporting | `GET /dashboard`, `GET /analytics` |
+
+## Project structure
+
+```
+├─ server.js               entry point
+├─ src/
+│  ├─ config/db.js         MySQL connection pool (Japan time)
+│  ├─ routes/              URL → controller
+│  ├─ middleware/          auth, error handling
+│  ├─ controllers/         HTTP in/out
+│  ├─ services/            business rules
+│  ├─ models/              SQL
+│  └─ utils/               validation, transactions, dates, errors
+├─ public/                 frontend (pages/, js/, css/, vendor/)
+├─ database/               schema.sql, seed.sql, sales simulator, reset script
+└─ docs/screenshots/
+```
+
+## Roadmap
+
+- [x] Phases 0–7: setup, schema, auth, master data, slots, sales, inventory, dashboard and analytics
+- [ ] Operator field operations: visit schedules, restock tasks, mobile route view
+- [ ] Dynamic pricing: up to 3 time-based price schedules per machine
+- [ ] 7-day sales forecasting
+- [ ] Reports with CSV export and location fee settlement
+- [ ] Automated tests and deployment
+
+![Sales analytics](docs/screenshots/analytics.png)
